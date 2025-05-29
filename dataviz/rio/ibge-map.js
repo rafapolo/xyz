@@ -38,17 +38,17 @@ window.__keplerglDataConfig = {
         layerBlending: "additive",
         splitMaps: [],
         mapStyle: {
-          styleType: "DarkMatterNoLabels",
+          styleType: "dark",
           topLayerGroups: {},
+          backgroundColor: [0, 0, 0],
           visibleLayerGroups: {
-            label: false,
+            label: true,
             road: false,
-            border: false,
-            building: false,
-            water: false,
-            land: false
-          },
-          backgroundColor: [0, 0, 0]
+            border: true,
+            building: true,
+            water: true,
+            land: true
+          }
         }
       },
       mapState: {
