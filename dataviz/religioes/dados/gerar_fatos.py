@@ -45,9 +45,9 @@ la, lo = np.radians(t["lat"].to_numpy()), np.radians(t["lon"].to_numpy())
 X = 6371.0088 * np.c_[np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)]
 d = cKDTree(X).query(X, k=2)[0][:, 1]
 
-# CNPJ religioso ativo (CNAE 9491-0/00, Receita Federal, nov/2026), sem DF nem exterior, que não estão no mapa.
+# CNPJ religioso ativo (CNAE 9491-0/00, Receita Federal, nov/2026), sem o exterior, que não está no mapa.
 # Contagem inteira, sem casar CEP: com_cnae zera CEP com mais de 15 templos (as cidades de CEP único) e não serve de proporção.
-CNPJ_ATIVOS = 210665 - 3997 - 45
+CNPJ_ATIVOS = 210665 - 45
 afro3 = t.filter((pl.col("g") == "afro") & pl.col("sigla_uf").is_in(["BA", "SP", "RJ"])).height
 
 fatos = {
@@ -58,5 +58,8 @@ fatos = {
     "isolado_km": round(float(d.max()), 1), "vizinho_m": round(float(np.median(d)) * 1000),
     "municipios": t["id_municipio"].n_unique(),
 }
-(AQUI.parent / "igrejas" / "fatos.json").write_text(json.dumps(fatos, separators=(",", ":")))
+alvo = AQUI.parent / "igrejas" / "fatos.json"
+if alvo.exists() and "tempo_v" in (velho := json.loads(alvo.read_text())):
+    fatos["tempo_v"] = velho["tempo_v"]   # versão do tempo.bin.gz, escrita por gerar_tempo.py
+alvo.write_text(json.dumps(fatos, separators=(",", ":")))
 print(fatos)

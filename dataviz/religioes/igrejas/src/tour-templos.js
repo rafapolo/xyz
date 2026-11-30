@@ -8,10 +8,10 @@
   const ROCINHA = [-43.248273, -22.988043], AMAJARI = [-64.185356, 3.926873];
 
   const roteiro = [
-    { id: 'abertura', camera: { centro: [-52.5, -14.5], zoom: 3.9, pitch: 0, bearing: 0 }, deriva: { zoom: 0.35 }, filtro: 'tudo', raio: 1.6, dur: 20000, voo: 0.06, quadro: (k) => desfila(k * 20000),
+    { id: 'abertura', camera: { centro: [-52.5, -14.5], zoom: 3.9, pitch: 0, bearing: 0 }, deriva: { zoom: 0.35 }, filtro: 'tudo', raio: 1.6, dur: 23500, voo: 0.1, quadro: (k) => desfila(k * 23500),
       kicker: { pt: 'Brasil · 2022 · IBGE', en: 'Brazil · 2022 · IBGE' },
       frase: { pt: '{total} templos: cada ponto é um endereço anotado de porta em porta no Censo.', en: '{total} temples: each dot is an address noted door to door by the Census.' },
-      som: { raiz: 0, em: 17600, fato: { valor: 'total', min: 1000, max: 1000000, escala: 'log' } } },
+      som: { raiz: 0, fato: { valor: 'total', min: 1000, max: 1000000, escala: 'log' } } },
     { id: 'so-igreja', camera: { centro: [-46.63, -23.55], zoom: 9.4, pitch: 35, bearing: -10 }, arco: { zoom: -1.2 }, deriva: { zoom: 0.4, bearing: 14 }, filtro: 'igreja', raio: 2.2,
       kicker: { pt: 'São Paulo e o Brasil · 2022 · IBGE', en: 'São Paulo and Brazil · 2022 · IBGE' },
       frase: { pt: 'No país, {so_igreja} deles têm um nome só: “IGREJA”. O Censo não anotou de quem.', en: 'Nationwide, {so_igreja} of them have a single name: “IGREJA”, church. The Census did not note whose.' },
@@ -61,7 +61,7 @@
     igreja: () => { const { NOME_IDX, NOMES } = D(); const k = NOMES.indexOf('IGREJA'); return (i) => NOME_IDX[i] === k; },
   };
   // abertura: 1 s para cada uma das 8 vertentes classificadas (idx 0 a 7 da legenda), depois o mapa inteiro
-  const DESFILE = { ini: 1000, passo: 2000, n: 8 };   // com frase, 2 s: em 1 s não dá para ler
+  const DESFILE = { ini: 5500, passo: 2000, n: 8 };   // 5,5 s para ler a frase do total com o mapa inteiro; 2 s por vertente
   const FRASES_V = [
     { pt: '{ad}% são da Assembleia de Deus.', en: '{ad}% are Assembly of God.' },
     { pt: 'Tem menos templos que a Assembleia de Deus.', en: 'Fewer temples than Assembly of God alone.' },
@@ -191,10 +191,10 @@
       }
       return els;
     },
-    aplicar(c) { mostraVertente(-1); poeAnel(c.anel); P.raio(c.raio); P.filtra(c.filtro, FILTROS[c.filtro]()); },
+    aplicar(c) { window.linha?.liga(false); mostraVertente(-1); poeAnel(c.anel); P.raio(c.raio); P.filtra(c.filtro, FILTROS[c.filtro]()); },
     estado: {
-      salvar: () => ({ ...P.estado(), cam: adaptador.camera.ler() }),
-      restaurar(s, { fim }) { mostraVertente(-1); poeAnel(null); P.poeEstado(s); if (!fim) adaptador.camera.por(s.cam); },
+      salvar: () => ({ ...P.estado(), linha: window.linha?.estado() ?? null, cam: adaptador.camera.ler() }),
+      restaurar(s, { fim }) { if (s.linha !== null) window.linha.liga(true, s.linha); mostraVertente(-1); poeAnel(null); P.poeEstado(s); if (!fim) adaptador.camera.por(s.cam); },
     },
     maos(on) {
       const m = P.map;

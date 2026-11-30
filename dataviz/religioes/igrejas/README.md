@@ -1,10 +1,14 @@
 # Templos Religiosos do Brasil
 
-Mapa dos 765.591 templos do Censo 2022 (CNEFE), por vertente e denominação. Método em `../metodologia.md`.
+Mapa dos 772.826 templos do Censo 2022 (CNEFE), por vertente e denominação. Método em `../metodologia.md`.
 
 - Fontes em `src/`. `bun install && bun run build` gera `index.html`, `sw.js` e `js/` (commitados: o deploy do repositório publica a pasta como está). Depois de rodar `../dados/gerar_data_json.py` ou `gerar_fatos.py`, rode o build.
 - `bun run dev` serve a pasta em http://localhost:8810/ ; `SITE_URL=http://localhost:8810/ PRONTO="!document.getElementById('loading')&&window.templos" bun test tests/plataforma.test.ts` e `TOUR_URL=… bun test tests/tour.test.ts`.
 - Tour: `?tour=1` (`&lang=en` em inglês) ou `/tour/`.
+
+## Linha do tempo e cintilar
+
+`src/tempo.js` mostra 319.661 CNPJs religiosos abrindo e saindo de 1966 a nov/2026 (`tempo.bin.gz`, 1,2 MB, só baixa ao abrir; `?mes=2010-01`). `src/luz.js` faz os pontos cintilarem como cidade vista de avião e o estouro de abrir e sair, na GPU; não cintila com movimento reduzido, aba escondida, modo leve ou WebGL por software.
 
 ## Desempenho
 

@@ -93,7 +93,7 @@ const CARTOES: Record<string, Cartao> = {
     desc: "Médias, medianas e quartis do salário formal nos 5.570 municípios, por ano e setor, com os extremos e os vínculos por trás de cada número.",
   },
   "dataviz/religioes/igrejas/index.html": {
-    desc: "Os 765 mil pontos religiosos do Cadastro Nacional de Endereços (CNEFE, Censo 2022) no mapa, coloridos por vertente: evangélicos, católicos, espíritas, umbanda e candomblé e mais.",
+    desc: "Os 772 mil pontos religiosos do Cadastro Nacional de Endereços (CNEFE, Censo 2022) no mapa, coloridos por vertente: evangélicos, católicos, espíritas, umbanda e candomblé e mais.",
   },
   "dataviz/religioes/notes/relatorio.html": {
     titulo: "Templos religiosos do Brasil por vertente: relatório",

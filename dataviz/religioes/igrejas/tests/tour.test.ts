@@ -50,7 +50,7 @@ for (const l of ["pt", "en"]) test(`visto até o fim em ${l}: todas as cenas e l
   await roda(pg, `window.__v = { cenas: new Set(), frases: new Set(), fatos: new Set() };
     (function ve() { if (tour.ativo()) { __v.cenas.add(tour.cena()); const f = document.getElementById('tour-frase').textContent; if (f) __v.frases.add(f); __v.fatos.add(som.ultimoFato()); } requestAnimationFrame(ve); })()`);
   await pg.click("#tour-comeca");
-  await pg.waitForFunction("!window.tour.ativo()", undefined, { timeout: 110000 });
+  await pg.waitForFunction("!window.tour.ativo()", undefined, { timeout: 300000 });
   const v = await roda<any>(pg, "({ cenas: [...__v.cenas].filter(i => i >= 0), frases: [...__v.frases], fatos: [...__v.fatos], total: tour.cenas() })");
   expect(v.cenas.length).toBe(v.total);
   expect(v.frases.length).toBeGreaterThanOrEqual(v.total);
@@ -58,7 +58,7 @@ for (const l of ["pt", "en"]) test(`visto até o fim em ${l}: todas as cenas e l
   const comFato = await roda<number>(pg, "__roteiro.filter(c => c.som?.fato).length");
   if (comFato) expect(v.fatos.filter((x: any) => x !== null).length).toBeGreaterThan(0);
   expect(await estadoSemCamera(pg)).toEqual(antes);
-}), 150000);
+}), 400000);
 
 test("canto: ▶ Tour · Sobre · ♪ · PT|EN, nessa ordem e na mesma linha; some durante o filme", () => com("", async (pg) => {
   if (!(await roda<boolean>(pg, "!!document.querySelector('#canto')"))) return;   // site sem o canto da platonizar
@@ -168,16 +168,46 @@ test("o conferidor recusa roteiro longo, sem inglês, com número digitado ou se
 
 test("abertura: 2 s e uma frase para cada uma das 8 vertentes, e o mapa inteiro volta", () => com("", async (pg) => {
   const passo = await roda<any[]>(pg, `(async () => { await tour.mostra(0); await new Promise((ok) => setTimeout(ok, 1500)); const vistos = [];
-    for (let v = 0; v < 8; v++) { __roteiro[0].quadro((1000 + v * 2000 + 500) / 20000); const e = document.getElementById('tour-vertente');
+    for (let v = 0; v < 8; v++) { __roteiro[0].quadro((5500 + v * 2000 + 500) / 23500); const e = document.getElementById('tour-vertente');
       vistos.push([e.querySelector('b').textContent, e.querySelector('span').textContent, templos.filtro(), document.getElementById('tour-frase').textContent]); }
-    __roteiro[0].quadro(0.95); vistos.push([!!document.getElementById('tour-vertente'), templos.filtro(), document.getElementById('tour-frase').textContent]); return vistos; })()`);
+    __roteiro[0].quadro(0.98); vistos.push([!!document.getElementById('tour-vertente'), templos.filtro(), document.getElementById('tour-frase').textContent]); return vistos; })()`);
+  // a frase do total fica pelo menos 5 s na tela antes do desfile
+  expect(await roda<any[]>(pg, "(() => { __roteiro[0].quadro(5400 / 23500); return [!!document.getElementById('tour-vertente'), templos.filtro()]; })()")).toEqual([false, "tudo"]);
   expect(new Set(passo.slice(0, 8).map((p) => p[0])).size).toBe(8);
   expect(passo.slice(0, 8).map((p) => p[2])).toEqual(["v0", "v1", "v2", "v3", "v4", "v5", "v6", "v7"]);
   expect(new Set(passo.slice(0, 8).map((p) => p[3])).size).toBe(8);
   expect(passo.map((p) => p.join(" ")).join(" ")).not.toMatch(/[{}]|NaN|undefined/);
   expect(passo[0][3]).toBe("55% são da Assembleia de Deus.");
   expect(passo[8].slice(0, 2)).toEqual([false, "tudo"]);
-  expect(passo[8][2]).toContain("765.591");
+  expect(passo[8][2]).toContain("772.826");
   // as frases curtas seguem a mesma regra do roteiro: sem algarismo digitado, nos dois idiomas
   expect(await roda<string[]>(pg, "tourConfere(__vertentes.map((f, i) => ({ id: 'v' + i, kicker: { pt: 'k', en: 'k' }, frase: f })), ['pt', 'en'], null).erros")).toEqual([]);
+}), 150000);
+
+test("linha do tempo: abre, anda, conta certo, obedece à legenda, guarda o mês no endereço e fecha", () => com("?mes=2000-06", async (pg) => {
+  await pg.waitForFunction("window.linha.estado() !== null", undefined, { timeout: 30000 });
+  expect(await roda<string>(pg, "document.getElementById('ln-data').textContent")).toMatch(/2000/);
+  const num = (id: string) => roda<number>(pg, `+document.getElementById('${id}').textContent.replace(/\\D/g, '')`);
+  expect(await num("ln-ativos")).toBe((await num("ln-abertos")) - (await num("ln-fechados")));
+  await roda(pg, "window.linha.liga(true, 1522)");
+  expect(await num("ln-abertos")).toBe(319661); expect(await num("ln-ativos")).toBe(210618);
+  expect(pg.url()).toContain("mes=2026-11");
+  await roda(pg, "document.querySelectorAll('#legend .item')[1].click()"); await pg.waitForTimeout(600);
+  const cat = await num("ln-abertos"); expect(cat).toBeGreaterThan(0); expect(cat).toBeLessThan(319661);
+  await roda(pg, "document.querySelectorAll('#legend .item')[1].click()");
+  await roda(pg, "window.linha.liga(true, 800); window.linha.toca(true)"); await pg.waitForTimeout(3000);
+  expect(await roda<number>(pg, "window.linha.estado()")).toBeGreaterThan(800);
+  await roda(pg, "document.getElementById('ln-fecha').click()"); await pg.waitForTimeout(300);
+  expect(await roda<any>(pg, "window.linha.estado()")).toBe(null);
+  expect(pg.url()).not.toContain("mes=");
+}), 150000);
+
+test("o tour esconde a linha do tempo e a devolve no mesmo mês", () => com("?mes=2010-01", async (pg) => {
+  await pg.waitForFunction("window.linha.estado() !== null", undefined, { timeout: 30000 });
+  const antes = await roda<number>(pg, "window.linha.estado()");
+  await roda(pg, "tour.iniciar()"); await pg.waitForFunction("tour.cena() >= 0", undefined, { timeout: 30000 });
+  expect(await roda<any>(pg, "window.linha.estado()")).toBe(null);
+  await pg.keyboard.press("Escape"); await pg.waitForFunction("!tour.ativo()");
+  await pg.waitForFunction("window.linha.estado() !== null", undefined, { timeout: 10000 });
+  expect(await roda<number>(pg, "window.linha.estado()")).toBe(antes);
 }), 150000);

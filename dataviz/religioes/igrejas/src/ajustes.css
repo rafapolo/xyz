@@ -52,7 +52,6 @@ body.em-tour :is(#info, #legend, #point-tooltip) { display:none !important; }
 }
 .anel { width:46px; height:46px; border:2px solid var(--tour-acento); border-radius:50%; box-shadow:0 0 18px rgba(240,163,94,0.55); pointer-events:none; }
 /* o que nasce vazio e é preenchido depois já tem altura: sem salto na abertura */
-#context-line { min-height:35px; }
 .cnpj-counts { min-height:15px; }
 @media (min-width: 721px) { #legend-items { min-height:380px; } }
 /* abertura do tour: o nome da vertente que está acesa no mapa, logo abaixo da faixa de cima */
@@ -60,3 +59,56 @@ body.em-tour :is(#info, #legend, #point-tooltip) { display:none !important; }
   padding:8px 16px; border-radius:999px; background:rgba(11,15,26,0.82); color:#fff; font:600 clamp(15px, 1.7vw, 22px)/1.2 var(--tour-ui); pointer-events:none; }
 #tour-vertente i { flex:none; width:14px; height:14px; border-radius:50%; }
 #tour-vertente span { font:500 0.8em var(--mono); color:var(--ink2); font-variant-numeric:tabular-nums; }
+/* linha do tempo: pílula embaixo no centro, que abre o painel */
+#btLinha { position:fixed; z-index:950; left:50%; bottom:20px; transform:translateX(-50%); height:34px; padding:0 16px; border:1px solid var(--rule); border-radius:999px; background:var(--vidro); color:var(--ink2); font:600 12px var(--mono); cursor:pointer; box-shadow:var(--sombra); white-space:nowrap; }
+#btLinha[aria-busy="true"] { opacity:0.6; }
+@media (hover: hover) { #btLinha:hover { color:var(--ink); border-color:var(--accent); } }
+#linha { position:fixed; z-index:950; left:50%; bottom:20px; transform:translateX(-50%); width:min(640px, calc(100vw - 620px)); min-width:min(460px, calc(100vw - 32px)); padding:10px 14px 10px; color:var(--ink2); font-size:12px; opacity:1; }
+.ln-cab { display:flex; align-items:center; gap:12px; }
+#ln-play, #ln-fecha { flex:none; width:34px; height:34px; border:1px solid var(--rule); border-radius:999px; background:none; color:var(--ink); font-size:12px; cursor:pointer; }
+#ln-play { background:var(--ink); color:var(--fundo); }
+#ln-fecha { border:0; color:var(--ink2); }
+#ln-data { min-width:96px; font:600 15px var(--mono); color:var(--tour-acento); font-variant-numeric:tabular-nums; }
+.ln-nums { flex:1; display:flex; justify-content:flex-end; gap:14px; flex-wrap:wrap; }
+.ln-nums b { font:500 12px var(--mono); color:#a9bcff; font-variant-numeric:tabular-nums; }
+.ln-nums .fe b { color:#ff8f6e; }
+.ln-trilho { position:relative; height:52px; margin-top:8px; }
+#ln-hist { width:100%; height:100%; display:block; }
+#ln-cursor { position:absolute; top:0; bottom:0; width:2px; margin-left:-1px; background:var(--tour-acento); pointer-events:none; }
+#ln-range { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:ew-resize; }
+.ln-trilho:focus-within { outline:2px solid var(--accent); outline-offset:2px; border-radius:4px; }
+.ln-eixo { display:flex; justify-content:space-between; gap:10px; margin-top:4px; font-size:10px; color:var(--ink3); }
+.ln-fonte { text-align:center; }
+#btLinha:focus-visible, #ln-play:focus-visible, #ln-fecha:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+body.com-linha .cnpj-row { display:none; }   /* o filtro de CNPJ é dos templos; a linha já é só de CNPJ */
+body.em-tour :is(#btLinha, #linha) { display:none !important; }
+@media (max-width: 1080px) and (min-width: 721px) { #linha { width:min(460px, calc(100vw - 300px)); min-width:0; left:16px; transform:none; } .ln-nums span span { display:none; } }
+@media (max-width: 720px) {
+  #btLinha { height:44px; bottom:calc(62px + env(safe-area-inset-bottom)); }
+  #linha { bottom:calc(60px + env(safe-area-inset-bottom)); width:calc(100vw - 16px); min-width:0; padding:8px 10px; }
+  #ln-play, #ln-fecha { width:44px; height:44px; }
+  #ln-data { min-width:84px; font-size:13px; }
+  .ln-nums { gap:8px; justify-content:flex-start; } .ln-nums span span { font-size:10px; }
+  body.gaveta :is(#btLinha, #linha) { visibility:hidden; }
+  body.com-linha .maplibregl-ctrl-bottom-right { display:none; }
+}
+
+/* #info: título discreto, número grande do que está desenhado, filtros que se tiram num clique */
+#info { padding:12px 16px 13px; max-width:min(330px, calc(100vw - 420px)); }
+#info h1 { font-size:13px; font-weight:600; color:var(--ink2); margin:0 0 6px; letter-spacing:0; }
+#info-num { display:flex; align-items:baseline; gap:8px; min-height:34px; flex-wrap:wrap; }
+#info-num b { font:700 28px/1.15 'Inter',sans-serif; letter-spacing:-0.6px; color:#fff; font-variant-numeric:tabular-nums; }
+#info-num span { font-size:13px; color:var(--ink2); }
+#context-line, #na-tela { font-size:12px; color:var(--ink3); margin:0; line-height:1.45; min-height:17px; font-variant-numeric:tabular-nums; }
+#na-tela:empty { min-height:0; }
+#filter-chips { margin:8px 0 0; }
+.chip { font-family:inherit; font-size:11.5px; color:#b9c8ff; cursor:pointer; text-align:left; }
+.chip i { font-style:normal; opacity:0.75; margin-left:2px; }
+.chip:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+@media (hover: hover) { .chip:hover { background:rgba(108,142,255,0.28); color:#fff; } }
+#px-num { font:500 11px var(--mono); color:var(--ink2); font-variant-numeric:tabular-nums; }
+@media (max-width: 720px) {
+  #puxador { align-content:center; gap:6px; }
+  #legend #info { padding:4px 0 10px; }
+  .chip { min-height:44px; padding:4px 14px; border-radius:22px; }
+}
