@@ -118,7 +118,7 @@
     const k = filtroTour ? 'tour:' + filtroTour.chave : [granularity, activeFocus(), cnpjFilter].join();
     if (k !== chave) { chave = k; monta(); versao++;
       // objeto único por filtro: mudar o tamanho do ponto não reenvia os 765 mil à GPU
-      dados = { length: nDesenho, attributes: { getPosition: { value: pos, size: 2 }, getFillColor: { value: cor, size: 4, normalized: true } } }; }
+      dados = { length: nDesenho, attributes: { getPosition: { value: pos.subarray(0, 2 * nDesenho), size: 2 }, getFillColor: { value: cor.subarray(0, 4 * nDesenho), size: 4, normalized: true } } }; }
     const layer = new deck.ScatterplotLayer({
       id: 'pontos-' + versao, data: dados,
       getRadius: 1, radiusScale: radiusPx, radiusUnits: 'pixels', pickable: !filtroTour, stroked: false, parameters: { depthCompare: 'always' },
@@ -254,7 +254,7 @@
 
   // o que o tour usa
   window.templos = {
-    map, carregaNomes, abreFicha: (i) => abreTip(i, innerWidth / 2, innerHeight / 2), fatos: () => fatos, total: () => total,
+    map, carregaNomes, fina: (id) => legendFina.find((l) => l.id === id).n, abreFicha: (i) => abreTip(i, innerWidth / 2, innerHeight / 2), fatos: () => fatos, total: () => total,
     dados: () => ({ LAT, LON, CAT, FLAGS, NOME_IDX, NOMES, legend }),
     filtra(chaveF, f) { filtroTour = f ? { chave: chaveF, f } : null; showTooltip(null); render(); },
     filtro: () => filtroTour?.chave ?? null,

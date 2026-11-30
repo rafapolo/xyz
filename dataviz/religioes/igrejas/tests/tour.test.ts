@@ -165,3 +165,19 @@ test("o conferidor recusa roteiro longo, sem inglês, com número digitado ou se
   expect((await erros(`[${c("{ pt: '{b}', en: '{b}' }")}]`)).join()).toContain("{b}");
   expect((await erros(`Array.from({ length: 9 }, () => (${c("{ pt: 'oi', en: 'hi' }", ", dur: 14000")}))`)).join()).toContain("teto");
 }), 150000);
+
+test("abertura: 2 s e uma frase para cada uma das 8 vertentes, e o mapa inteiro volta", () => com("", async (pg) => {
+  const passo = await roda<any[]>(pg, `(async () => { await tour.mostra(0); await new Promise((ok) => setTimeout(ok, 1500)); const vistos = [];
+    for (let v = 0; v < 8; v++) { __roteiro[0].quadro((1000 + v * 2000 + 500) / 20000); const e = document.getElementById('tour-vertente');
+      vistos.push([e.querySelector('b').textContent, e.querySelector('span').textContent, templos.filtro(), document.getElementById('tour-frase').textContent]); }
+    __roteiro[0].quadro(0.95); vistos.push([!!document.getElementById('tour-vertente'), templos.filtro(), document.getElementById('tour-frase').textContent]); return vistos; })()`);
+  expect(new Set(passo.slice(0, 8).map((p) => p[0])).size).toBe(8);
+  expect(passo.slice(0, 8).map((p) => p[2])).toEqual(["v0", "v1", "v2", "v3", "v4", "v5", "v6", "v7"]);
+  expect(new Set(passo.slice(0, 8).map((p) => p[3])).size).toBe(8);
+  expect(passo.map((p) => p.join(" ")).join(" ")).not.toMatch(/[{}]|NaN|undefined/);
+  expect(passo[0][3]).toBe("55% são da Assembleia de Deus.");
+  expect(passo[8].slice(0, 2)).toEqual([false, "tudo"]);
+  expect(passo[8][2]).toContain("765.591");
+  // as frases curtas seguem a mesma regra do roteiro: sem algarismo digitado, nos dois idiomas
+  expect(await roda<string[]>(pg, "tourConfere(__vertentes.map((f, i) => ({ id: 'v' + i, kicker: { pt: 'k', en: 'k' }, frase: f })), ['pt', 'en'], null).erros")).toEqual([]);
+}), 150000);

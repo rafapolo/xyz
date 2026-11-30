@@ -21,7 +21,7 @@ const I18N = {
 <p>Não vêm prontas do Censo. O nome anotado é comparado com um dicionário de cerca de 1.030 padrões, cada um ligado a uma das 75 categorias da classificação “Religião” do Censo 2010 (IBGE). O modo “Vertente” agrupa nas 9 que o Censo 2022 publica; o modo “Denominação” mostra as categorias finas.</p>
 <p>Desses padrões, 265 foram escritos à mão e cerca de 760 <strong>minerados dos próprios dados</strong>: cada trecho só entra se a vertente dele se sustenta entre templos já classificados por outro sinal. Em teste com 30% do dicionário escondido, a mineração recupera o rótulo certo em cerca de 98% dos casos em que se compromete. <strong>26% dos templos</strong> seguem sem classe, na maior parte porque o nome anotado é só “IGREJA” (82 mil) ou “SEM NOME”.</p>
 <h3>CNPJ</h3>
-<p>CNPJ ativo (CNAE 9491-0/00) no mesmo CEP mede formalização jurídica, não presença: só 20% têm essa confirmação, porque a maioria dos templos não tem CNPJ próprio.</p>`,
+<p>O filtro mostra se há CNPJ religioso ativo (CNAE 9491-0/00) no mesmo CEP. CEP com mais de 15 templos oficiais conta como “sem”: por isso quase toda cidade de CEP único aparece sem CNPJ, e os 20% do filtro não são uma proporção do país. Pela contagem inteira, há 206.623 CNPJs religiosos ativos (nov/2026, sem o DF) para 765.591 templos: ao menos 73% não têm um só seu.</p>`,
   },
   en: {
     titulo: 'Religious Temples of Brazil by Tradition', carregando: 'loading 765 thousand temples…', recarregar: 'Reload',
@@ -44,7 +44,7 @@ const I18N = {
 <p>These do not come from the Census. The recorded name is matched against a dictionary of about 1,030 patterns, each tied to one of the 75 categories of the 2010 Census “Religion” classification (IBGE). “Tradition” groups them into the 9 the 2022 Census publishes; “Denomination” shows the fine categories.</p>
 <p>Of those patterns, 265 were written by hand and about 760 <strong>mined from the data</strong>: a fragment only enters if its tradition holds among temples already classified by another signal. With 30% of the dictionary hidden, mining recovers the right label in about 98% of the cases it commits to. <strong>26% of temples</strong> remain unclassified, mostly because the recorded name is just “IGREJA” (church, 82 thousand) or “SEM NOME” (no name).</p>
 <h3>CNPJ</h3>
-<p>An active CNPJ (company registration, code 9491-0/00) in the same postcode measures legal formalisation, not presence: only 20% have it, because most temples have no CNPJ of their own.</p>`,
+<p>The filter shows whether there is an active religious CNPJ (company registration, code 9491-0/00) in the same postcode. Postcodes with more than 15 official temples count as “without”: that is why nearly every single-postcode town shows none, and the filter’s 20% is not a national share. By the full count there are 206,623 active religious CNPJs (Nov 2026, without the Federal District) for 765,591 temples: at least 73% have none of their own.</p>`,
   },
 };
 // nomes da legenda em inglês, por id; o que não está aqui fica como no Censo

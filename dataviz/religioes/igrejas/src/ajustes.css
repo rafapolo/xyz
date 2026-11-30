@@ -55,3 +55,8 @@ body.em-tour :is(#info, #legend, #point-tooltip) { display:none !important; }
 #context-line { min-height:35px; }
 .cnpj-counts { min-height:15px; }
 @media (min-width: 721px) { #legend-items { min-height:380px; } }
+/* abertura do tour: o nome da vertente que está acesa no mapa, logo abaixo da faixa de cima */
+#tour-vertente { position:fixed; z-index:9001; left:50%; top:calc(var(--tour-faixa) + 22px); transform:translateX(-50%); display:flex; align-items:center; gap:10px; max-width:calc(100vw - 32px);
+  padding:8px 16px; border-radius:999px; background:rgba(11,15,26,0.82); color:#fff; font:600 clamp(15px, 1.7vw, 22px)/1.2 var(--tour-ui); pointer-events:none; }
+#tour-vertente i { flex:none; width:14px; height:14px; border-radius:50%; }
+#tour-vertente span { font:500 0.8em var(--mono); color:var(--ink2); font-variant-numeric:tabular-nums; }

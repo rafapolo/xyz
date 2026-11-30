@@ -45,7 +45,13 @@ la, lo = np.radians(t["lat"].to_numpy()), np.radians(t["lon"].to_numpy())
 X = 6371.0088 * np.c_[np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)]
 d = cKDTree(X).query(X, k=2)[0][:, 1]
 
+# CNPJ religioso ativo (CNAE 9491-0/00, Receita Federal, nov/2026), sem DF nem exterior, que não estão no mapa.
+# Contagem inteira, sem casar CEP: com_cnae zera CEP com mais de 15 templos (as cidades de CEP único) e não serve de proporção.
+CNPJ_ATIVOS = 210665 - 3997 - 45
+afro3 = t.filter((pl.col("g") == "afro") & pl.col("sigla_uf").is_in(["BA", "SP", "RJ"])).height
+
 fatos = {
+    "cnpj": CNPJ_ATIVOS, "afro3": round(100 * afro3 / sum(afro.values()), 1),
     "fieis_cat": fi_cat, "fieis_ev": fi_ev, "cat_pct": round(100 * fi_cat / pop10, 4),
     "mun_maj": maioria.height, "mun_ev": maioria.filter(pl.col("e") > pl.col("c")).height,
     "afro_ba": round(ad["BA"] / afro["BA"]), "afro_rs": round(ad["RS"] / afro["RS"]),
