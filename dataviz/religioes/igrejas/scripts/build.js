@@ -24,7 +24,7 @@ async function pacote(entrada) {
 const vendor = ler("node_modules/maplibre-gl/dist/maplibre-gl.js").replace(/\/\/# sourceMappingURL=.*/g, "") + "\n;" + (await pacote("scripts/deck-entry.js"));
 const fflate = await pacote("scripts/fflate-entry.js");
 
-const APP = ["i18n.js", "app.js", "tour.js", "som.js", "tour-templos.js"];
+const APP = ["i18n.js", "luz.js", "app.js", "tempo.js", "tour.js", "som.js", "tour-templos.js"];
 const DADOS_V = hash(ler("meta.json") + ler("fatos.json"));
 const FFLATE_NOME = `js/fflate.${hash(fflate)}.js`;
 let app = "";
@@ -50,7 +50,8 @@ const pct = (n) => Math.round((n / M.n) * 100);
 const itens = M.legend.map((l) => `<button type="button" class="item" data-idx="${l.idx}" aria-pressed="false"><span class="swatch" style="background:${l.cor}"></span><span class="label">${l.nome}</span><span class="count" title="${nf.format(l.n)} pontos exatos">${abrev(l.n)} <span class="pct">· ${pct(l.n)}%</span></span></button>`).join("");
 const lin = (n) => `<span>${nf.format(n)} · ${pct(n)}%</span>`;
 const poe = (id, dentro) => { const alvo = `id="${id}"></div>`; if (!html.includes(alvo)) throw new Error("src/index.html: sem " + id); html = html.replace(alvo, () => `id="${id}">${dentro}</div>`); };
-poe("context-line", `<strong>${nf.format(M.n)}</strong> pontos religiosos · <strong>${M.legend.length}</strong> categorias · <strong>${nf.format(F.municipios)}</strong> municípios, sem o DF (IBGE)`);
+poe("context-line", `${M.legend.length} categorias · ${nf.format(F.municipios)} municípios`);
+poe("info-num", `<b>${nf.format(M.n)}</b> <span>templos</span>`);
 poe("legend-items", itens);
 poe("cnpj-counts", lin(M.comCnaeTotal) + lin(M.n - M.comCnaeTotal));
 html = html.replace("</head>", `<link rel="preload" href="meta.json?v=${DADOS_V}" as="fetch" crossorigin><link rel="preload" href="fatos.json?v=${DADOS_V}" as="fetch" crossorigin><style>${css}</style></head>`);

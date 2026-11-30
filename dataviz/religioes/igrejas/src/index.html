@@ -15,7 +15,7 @@
 <div id="map" role="application" aria-label="Mapa"></div>
 <div id="loading" role="status" aria-live="polite">
   <div class="orbit" aria-hidden="true"><span></span><span></span><span></span></div>
-  <div id="loading-msg" data-t="carregando">carregando 765 mil templos…</div>
+  <div id="loading-msg" data-t="carregando">carregando 772 mil templos…</div>
   <div class="sub" id="loading-sub"></div>
 </div>
 <div id="aviso" role="alert" hidden><p id="aviso-msg"></p><button type="button" id="aviso-bt" data-t="recarregar">Recarregar</button></div>
@@ -23,11 +23,13 @@
 <div id="info" class="panel">
   <div class="eyebrow">IBGE Censo 2022 · CNEFE</div>
   <h1 data-t="titulo">Templos Religiosos do Brasil por Vertente</h1>
+  <div id="info-num"></div>
   <div id="context-line"></div>
+  <div id="na-tela"></div>
   <div id="filter-chips"></div>
 </div>
 <div id="legend" class="panel">
-  <button type="button" id="puxador" data-ta="puxador" aria-label="Abrir ou recolher a legenda" aria-expanded="false" aria-controls="legend"><span></span></button>
+  <button type="button" id="puxador" data-ta="puxador" aria-label="Abrir ou recolher a legenda" aria-expanded="false" aria-controls="legend"><span></span><em id="px-num" aria-hidden="true"></em></button>
   <div class="legend-head">
     <span class="legend-title" id="legend-title">Vertente</span>
     <button type="button" id="collapse-legend" data-ta="recolher" aria-label="Recolher legenda" aria-expanded="true">›</button>
@@ -57,6 +59,17 @@
   </div>
 </div>
 <div id="point-tooltip"></div>
+<button type="button" id="btLinha" hidden><span aria-hidden="true">▶</span> <span data-t="ln_abre">Linha do tempo</span></button>
+<div id="linha" class="panel" role="region" data-ta="ln_rot" aria-label="Linha do tempo dos CNPJs religiosos" hidden>
+  <div class="ln-cab">
+    <button type="button" id="ln-play" data-ta="ln_play" aria-label="Tocar"><span aria-hidden="true">▶</span></button>
+    <span id="ln-data" aria-live="off"></span>
+    <div class="ln-nums"><span><span data-t="ln_abertos">abertos</span> <b id="ln-abertos">0</b></span><span class="fe"><span data-t="ln_fechados">saíram</span> <b id="ln-fechados">0</b></span><span><span data-t="ln_ativos">ativos</span> <b id="ln-ativos">0</b></span></div>
+    <button type="button" id="ln-fecha" data-ta="fechar" aria-label="Fechar">✕</button>
+  </div>
+  <div class="ln-trilho"><canvas id="ln-hist" aria-hidden="true"></canvas><div id="ln-cursor"></div><input id="ln-range" type="range" min="0" max="1" step="1" value="0" data-ta="ln_tempo" aria-label="Mês"></div>
+  <div class="ln-eixo"><span id="ln-ini"></span><span class="ln-fonte" data-t="ln_fonte">CNPJs religiosos, Receita Federal; cada um no centro do CEP</span><span id="ln-fim"></span></div>
+</div>
 
 <div id="canto">
   <button type="button" id="btTour" hidden data-ta="tour_rot" aria-label="Tour de 2 minutos"><span data-t="tour_bt">▶ Tour</span></button>

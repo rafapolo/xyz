@@ -1,4 +1,4 @@
-// Mapa de templos. Pontos são índices em arrays tipados, não 765 mil objetos: LAT/LON em graus, CAT[2] = vertente,
+// Mapa de templos. Pontos são índices em arrays tipados, não 772 mil objetos: LAT/LON em graus, CAT[2] = vertente,
 // CAT[6] = denominação, FLAGS bit0 = CNPJ ativo no CEP, bit1 = confirmado oficial.
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -15,7 +15,8 @@
   $('aviso-bt').addEventListener('click', () => location.reload());
   const temGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
   // contexto perdido (memória do aparelho): o evento não borbulha, mas a captura no documento o vê em qualquer canvas
-  document.addEventListener('webglcontextlost', () => aviso(T('gl_perdido')), true);
+  let perdido = false;   // depois dele nada redesenha: o mapa já não tem estilo nem projeção
+  document.addEventListener('webglcontextlost', () => { perdido = true; aviso(T('gl_perdido')); }, true);
 
   // ── painéis ──
   const notas = $('notas'), btNotas = $('btNotas');
@@ -112,21 +113,48 @@
     }
     nDesenho = k;
   }
+  // ── cintilar: redesenha a 12 quadros por segundo só com a câmera parada ou não; para na aba escondida, com movimento
+  // reduzido, no modo leve e em WebGL por software; aparelho lento perde quadros e depois o efeito ──
+  const reduz = matchMedia('(prefers-reduced-motion: reduce)');
+  const porSoftware = (() => { try { const g = document.createElement('canvas').getContext('webgl2'), x = g.getExtension('WEBGL_debug_renderer_info'); return /swiftshader|llvmpipe|software/i.test(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); } catch { return false; } })();
+  let cintilaMs = 80, arrasta = porSoftware || leve, cintilaTimer = 0;
+  const cintilaOn = () => !reduz.matches && !document.hidden && !arrasta;
+  const brilho = () => ({ tw: cintilaOn() ? 0.45 : 0, time: (performance.now() / 1000) % 3600, cell: 720 / (512 * 2 ** Math.floor(map.getZoom())) });
+  function cintila() {
+    clearTimeout(cintilaTimer);
+    if (perdido || !pronto || !cintilaOn()) return;
+    if (camadaExtra) overlay.setProps({ layers: camadaExtra() }); else desenha();
+    cintilaTimer = setTimeout(cintila, cintilaMs);
+  }
+  document.addEventListener('visibilitychange', cintila);
+  reduz.addEventListener('change', () => { render(); cintila(); });
+  function mede() {   // um segundo de quadros depois de pronto: lento perde quadros do cintilar; muito lento perde o efeito
+    if (!cintilaOn()) return;
+    const q = []; let u = performance.now();
+    (function f(t) { q.push(t - u); u = t; if (q.length < 60) return requestAnimationFrame(f); q.sort((a, b) => a - b); if (q[30] > 25) cintilaMs = 160; if (q[30] > 100) { arrasta = true; render(); } })(u);
+  }
+  let camadaExtra = null;   // a linha do tempo troca os templos pelas camadas dela
   let versao = 0, chave = '', dados = null;
-  function render() {
-    if (!pronto) return;
-    const k = filtroTour ? 'tour:' + filtroTour.chave : [granularity, activeFocus(), cnpjFilter].join();
-    if (k !== chave) { chave = k; monta(); versao++;
-      // objeto único por filtro: mudar o tamanho do ponto não reenvia os 765 mil à GPU
-      dados = { length: nDesenho, attributes: { getPosition: { value: pos.subarray(0, 2 * nDesenho), size: 2 }, getFillColor: { value: cor.subarray(0, 4 * nDesenho), size: 4, normalized: true } } }; }
-    const layer = new deck.ScatterplotLayer({
+  function desenha() {
+    if (perdido) return;
+    if (camadaExtra) { overlay.setProps({ layers: camadaExtra() }); return; }
+    const layer = new Luz.Cintila({ ...brilho(),
       id: 'pontos-' + versao, data: dados,
       getRadius: 1, radiusScale: radiusPx, radiusUnits: 'pixels', pickable: !filtroTour, stroked: false, parameters: { depthCompare: 'always' },
       onHover: (info) => { if (info.index < 0) { lastHover = null; showTooltip(null); return; } abreTip(dataIdx[info.index], info.x, info.y); },
       onClick: (info) => { if (info.index >= 0) abreTip(dataIdx[info.index], info.x, info.y); },
     });
     overlay.setProps({ layers: [layer] });
+  }
+  function render() {
+    if (!pronto) return;
+    const k = filtroTour ? 'tour:' + filtroTour.chave : [granularity, activeFocus(), cnpjFilter].join();
+    if (k !== chave) { chave = k; monta(); versao++;
+      // objeto único por filtro: mudar o tamanho do ponto não reenvia os 772 mil à GPU
+      dados = { length: nDesenho, attributes: { getPosition: { value: pos.subarray(0, 2 * nDesenho), size: 2 }, getFillColor: { value: cor.subarray(0, 4 * nDesenho), size: 4, normalized: true } } }; }
+    desenha();
     updateFilterChips();
+    document.dispatchEvent(new Event('templos-foco'));
   }
 
   // ── ficha do ponto ──
@@ -152,16 +180,43 @@
   map.on('movestart', () => { lastHover = null; showTooltip(null); });
 
   // ── legenda ──
+  // #info: o número é o do que está desenhado agora; cada filtro é um botão que o tira
   function updateFilterChips() {
-    const chips = [], f = activeFocus();
-    if (cnpjFilter !== 'todos') chips.push(T(cnpjFilter === 'com' ? 'chip_com' : 'chip_sem'));
-    if (f !== null) chips.push(T('foco') + nomeCat(activeLegend()[f]));
-    $('filter-chips').innerHTML = chips.map((c) => `<span class="chip">${c}</span>`).join('');
+    const f = activeFocus(), el = $('filter-chips'), chips = [];
+    if (cnpjFilter !== 'todos') chips.push([T(cnpjFilter === 'com' ? 'chip_com' : 'chip_sem'), () => { cnpjFilter = 'todos'; marcaCnpj(); }]);
+    if (lockedCat !== null) chips.push([nomeCat(activeLegend()[lockedCat]), () => { lockedCat = hoverCat = null; refreshLegend(); }]);
+    el.replaceChildren(...chips.map(([txt, tira]) => {
+      const c = document.createElement('button'); c.type = 'button'; c.className = 'chip'; c.setAttribute('aria-label', T('tirar') + txt);
+      c.append(txt + ' '); const x = document.createElement('i'); x.textContent = '✕'; c.append(x);
+      c.addEventListener('click', () => { tira(); render(); writeUrlState(); });
+      return c;
+    }));
+    if (camadaExtra) return;   // na linha do tempo, quem escreve o número é tempo.js
+    infoNum(nDesenho, T('templos'), f === null ? null : activeLegend()[f].cor);
+    const parte = nDesenho < total ? T('do_total').replace('{p}', (100 * nDesenho / total).toLocaleString(LOCAL, { maximumFractionDigits: 1 })) : '';
+    $('context-line').textContent = parte || T('contexto').replace('{k}', activeLegend().length).replace('{tipo}', T(granularity === 'fina' ? 'denominacoes' : 'categorias')).replace('{m}', fmt.format(fatos.municipios || 5570));
+    naTela();
   }
-  function updateContextLine() {
-    const v = { n: fmt.format(total), k: activeLegend().length, tipo: T(granularity === 'fina' ? 'denominacoes' : 'categorias'), m: fmt.format(fatos.municipios || 5569) };
-    $('context-line').innerHTML = T('contexto').replace(/\{(\w+)\}/g, (_, k) => v[k]);
+  function infoNum(n, rotulo, corPonto) {
+    const b = document.createElement('b'), s = document.createElement('span');
+    b.textContent = fmt.format(n); s.textContent = rotulo;
+    if (corPonto) b.style.color = corDeTexto(corPonto);
+    $('info-num').replaceChildren(b, ' ', s);
+    $('px-num').textContent = fmt.format(n) + ' ' + rotulo;
   }
+  // quantos dos desenhados estão na área visível; só com a câmera parada e fora do filme
+  let telaTimer = 0;
+  function naTela() {
+    clearTimeout(telaTimer);
+    telaTimer = setTimeout(() => {
+      if (perdido) return;
+      if (!pronto || camadaExtra || filtroTour) { $('na-tela').textContent = ''; return; }
+      const b = map.getBounds(), o = b.getWest(), l = b.getEast(), s = b.getSouth(), n = b.getNorth(); let q = 0;
+      for (let k = 0; k < nDesenho; k++) { const x = pos[2 * k], y = pos[2 * k + 1]; if (x >= o && x <= l && y >= s && y <= n) q++; }
+      $('na-tela').textContent = q < nDesenho ? T('na_tela').replace('{n}', fmt.format(q)) : '';
+    }, 120);
+  }
+  map.on('moveend', naTela);
   function buildLegendItems() {
     const el = $('legend-items'); el.innerHTML = '';
     for (const l of activeLegend()) {
@@ -206,9 +261,9 @@
     return new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   }
   const u32 = (b, o, n, i) => (b[o + i] | (b[o + n + i] << 8) | (b[o + 2 * n + i] << 16) | (b[o + 3 * n + i] << 24)) >>> 0;   // 4 planos de bytes
-  function graus(b, o, n) {   // delta zigzag em 1e-5 grau
+  function graus(b, o, n, esc = 1e5) {   // delta zigzag em 1e-5 grau
     const out = new Float32Array(n); let acc = 0;
-    for (let i = 0; i < n; i++) { const u = u32(b, o, n, i); acc += (u >>> 1) ^ -(u & 1); out[i] = acc / 1e5; }
+    for (let i = 0; i < n; i++) { const u = u32(b, o, n, i); acc += (u >>> 1) ^ -(u & 1); out[i] = acc / esc; }
     return out;
   }
   // nomes anotados: só a ficha e o tour usam, então baixam no primeiro toque num ponto
@@ -229,7 +284,7 @@
       const n = meta.n;
       legend = meta.legend; legendFina = meta.legendFina || []; total = n;
       // o painel só precisa do meta.json: aparece antes de baixar os 2,8 MB de pontos
-      readUrlState(); marcaCnpj(); tituloLegenda(); updateContextLine(); buildLegendItems(); writeUrlState();
+      readUrlState(); marcaCnpj(); tituloLegenda(); buildLegendItems(); writeUrlState();
       const com = meta.comCnaeTotal || 0, lin = (x) => `<span>${fmt.format(x)} · ${Math.round((x / total) * 100)}%</span>`;
       $('cnpj-counts').innerHTML = lin(com) + lin(total - com);
       const b = await fetchGz('pontos.bin.gz?v=' + meta.v.pontos, (a, t) => { $('loading-sub').textContent = T('pontos_mb').replace('{a}', mb(a)).replace('{b}', mb(t)); });
@@ -238,11 +293,11 @@
       pronto = true;
 
       $('clear-focus').addEventListener('click', () => { lockedCat = hoverCat = null; render(); refreshLegend(); writeUrlState(); });
-      $('granularity-select').addEventListener('change', (e) => { granularity = e.target.value; lockedCat = hoverCat = null; tituloLegenda(); updateContextLine(); buildLegendItems(); render(); writeUrlState(); });
+      $('granularity-select').addEventListener('change', (e) => { granularity = e.target.value; lockedCat = hoverCat = null; tituloLegenda(); buildLegendItems(); render(); writeUrlState(); });
       document.querySelectorAll('#cnpj-filter button').forEach((bt) => bt.addEventListener('click', () => { cnpjFilter = bt.dataset.cnpj; marcaCnpj(); render(); writeUrlState(); }));
       const r = $('radius-slider'), marca = () => { $('radius-value').textContent = radiusPx.toLocaleString(LOCAL, { minimumFractionDigits: 1 }); };
       marca(); r.addEventListener('input', () => { radiusPx = +r.value; marca(); render(); });
-      render();
+      render(); cintila(); setTimeout(mede, 2500);
       requestAnimationFrame(() => requestAnimationFrame(() => { const l = $('loading'); if (l) { l.classList.add('done'); setTimeout(() => l.remove(), 500); } }));
       document.dispatchEvent(new Event('templos-prontos'));
     } catch (e) {
@@ -254,7 +309,11 @@
 
   // o que o tour usa
   window.templos = {
-    map, carregaNomes, fina: (id) => legendFina.find((l) => l.id === id).n, abreFicha: (i) => abreTip(i, innerWidth / 2, innerHeight / 2), fatos: () => fatos, total: () => total,
+    map, brilho, infoNum, contexto(t) { $('context-line').textContent = t; $('na-tela').textContent = ''; }, carregaNomes, fetchGz, deltas: graus,
+    camadas(f) { camadaExtra = f; showTooltip(null); render(); },
+    redesenha() { if (camadaExtra && !perdido) overlay.setProps({ layers: camadaExtra() }); },
+    focoVertente() { const f = activeFocus(); return f === null ? null : granularity === 'fina' ? legendFina[f].coarseIdx : f; },
+    fina: (id) => legendFina.find((l) => l.id === id).n, abreFicha: (i) => abreTip(i, innerWidth / 2, innerHeight / 2), fatos: () => fatos, total: () => total,
     dados: () => ({ LAT, LON, CAT, FLAGS, NOME_IDX, NOMES, legend }),
     filtra(chaveF, f) { filtroTour = f ? { chave: chaveF, f } : null; showTooltip(null); render(); },
     filtro: () => filtroTour?.chave ?? null,

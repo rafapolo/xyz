@@ -18,10 +18,11 @@ Via A: parquet com código de município. Via B: só o binário que a página ba
 | 11 | CNPJs religiosos ativos × templos | 206.623 para 765.591: ao menos 73% sem um só seu | Receita Federal (nov/2026, CNAE 9491-0/00, sem DF e exterior) e CNEFE 2022 | 3 a 4 templos por CNPJ | 206.617 na contagem anterior, de safra independente (metodologia §6); 2026 é posterior ao Censo, o que só subestima os sem CNPJ | não achei publicado; a Fapesp diz que muitas operam sem CNPJ, sem número | o Censo vê o que o registro não vê |
 | 12 | frases das 8 vertentes | Assembleia 55,2%; Batista 46,8%; espírita só pelo nome 40,6%; umbanda e candomblé em BA+SP+RJ 58,7%; Salão do Reino 62,0%; mórmons 61,6% | CNEFE 2022 | — | parquet com código de município × binário da página: iguais | não achei publicado | dizem o que cada vertente é por dentro |
 
+Conferência de 2026-11-30 com o DF na base (772.826; as linhas fora do DF são idênticas às anteriores em lugar, nome e vertente): "IGREJA" 82.349; municípios 4.881 / 3.760; Rocinha 134 / 69 / 12, ainda o maior círculo; isolado 129,1 km; vizinho 104 m; adeptos 41 / 208; CNPJ 210.620, ao menos 72% sem. Os valores da tabela acima são da base sem o DF. A página lê os novos dos dados.
+
 ## Cuidados
 - `com_cnae` (filtro de CNPJ) zera CEP com mais de 15 templos oficiais: 1,2% "com" em municípios de 10 a 50 mil habitantes, 38,7% acima de 200 mil. Só nos CEPs até 15, 40,8% têm CNPJ no CEP. Por isso nenhuma frase usa os 20%.
-- A safra atual do CNEFE traz 5.429 templos oficiais no DF; a base da página é anterior e não tem nenhum.
-- O Distrito Federal não tem nenhum templo na base: 5.569 municípios em 26 estados, não 5.570.
+- O DF (7.235 templos) entrou na base em 2026-11-30; a versão anterior não tinha nenhum.
 - 26% dos templos não têm classe; as razões usam só os classificados.
 - O templo isolado está na base "só pelo nome" (anotado "IGREJA"); a coordenada é nível 1.
 

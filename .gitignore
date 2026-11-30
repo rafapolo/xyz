@@ -19,3 +19,6 @@ dataviz/municipios/data/municipios.json
 # credenciais do bucket do painel municipal (dataviz/municipios/sobe_dados.py)
 .env
 dataviz/municipios/data/cobertura.json
+
+# CNPJs com data, refeito por dataviz/religioes/dados/extrair_cnpjs_tempo.py
+dataviz/religioes/dados/cnpjs_religiosos_tempo.parquet
