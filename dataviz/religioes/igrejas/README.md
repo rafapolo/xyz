@@ -22,7 +22,9 @@ Lighthouse 12.8 (mediana de 3, chromium do Playwright com GPU, servidor local co
 | SEO | 100 → 100 | 100 → 100 |
 | LCP simulado | 19,2 s → 1,7 s | 5,4 s → 0,4 s |
 | CLS | 0 → 0,009 | 0,015 → 0,001 |
-| Baixado | 7,1 → 5,6 MB | 7,7 → 5,0 MB |
+| Baixado | 7,1 → 5,7 MB | 7,7 → 5,0 MB |
+
+O 98 do celular foi refeito com o cintilar em sete rodadas alternadas com a versão sem ele: 98 e 98 de mediana (83 a 98 e 86 a 98). O laço do cintilar só começa 4 s depois do mapa pronto, ou no primeiro gesto: rodando já na abertura, a nota caía para 74. Três rodadas não bastam para julgar isso.
 
 CLS pelo `PerformanceObserver`, abertura e tour inteiro: 0,001. Memória no tour (GPU, um processo de página): até 714 MB. O painel sai pronto no HTML (build lê `meta.json`), sem esperar os scripts.
 

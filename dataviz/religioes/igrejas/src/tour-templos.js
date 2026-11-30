@@ -137,6 +137,7 @@
 
   const adaptador = {
     async preparar() {
+      P.assenta();   // no filme os pontos cintilam desde o começo, também pelo link direto
       await P.carregaNomes();
       if (!D().NOME_IDX) throw new Error('nomes não carregaram: sem eles a cena do "IGREJA" diria zero');   // o motor sai do filme
       grade();
