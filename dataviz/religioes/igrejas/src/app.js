@@ -117,13 +117,24 @@
   // reduzido, no modo leve e em WebGL por software; aparelho lento perde quadros e depois o efeito ──
   const reduz = matchMedia('(prefers-reduced-motion: reduce)');
   const porSoftware = (() => { try { const g = document.createElement('canvas').getContext('webgl2'), x = g.getExtension('WEBGL_debug_renderer_info'); return /swiftshader|llvmpipe|software/i.test(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); } catch { return false; } })();
+  // 4 s depois do mapa pronto, ou no primeiro gesto: só depois que o mapa termina de carregar e o navegador fica ocioso: rodando já na abertura, o laço disputava a thread
+  // com os shaders e os ladrilhos (Lighthouse do celular: 96 → 74)
+  let assentou = false;
+  function assenta() {
+    if (assentou) return;
+    const vai = () => { if (assentou) return; assentou = true; cintila(); setTimeout(mede, 1500); };
+    window.requestIdleCallback ? requestIdleCallback(vai, { timeout: 3000 }) : setTimeout(vai, 500);
+  }
   let cintilaMs = 80, arrasta = porSoftware || leve, cintilaTimer = 0;
   const cintilaOn = () => !reduz.matches && !document.hidden && !arrasta;
   const brilho = () => ({ tw: cintilaOn() ? 0.45 : 0, time: (performance.now() / 1000) % 3600, cell: 720 / (512 * 2 ** Math.floor(map.getZoom())) });
   function cintila() {
     clearTimeout(cintilaTimer);
-    if (perdido || !pronto || !cintilaOn()) return;
-    if (camadaExtra) overlay.setProps({ layers: camadaExtra() }); else desenha();
+    if (perdido || !pronto || !assentou || !cintilaOn()) return;
+    const t0 = performance.now();
+    desenha();
+    const gasto = performance.now() - t0;
+    if (gasto > 12) cintilaMs = Math.min(400, Math.max(cintilaMs, gasto * 8));   // o quadro do cintilar não passa de ~1/8 do tempo
     cintilaTimer = setTimeout(cintila, cintilaMs);
   }
   document.addEventListener('visibilitychange', cintila);
@@ -297,7 +308,9 @@
       document.querySelectorAll('#cnpj-filter button').forEach((bt) => bt.addEventListener('click', () => { cnpjFilter = bt.dataset.cnpj; marcaCnpj(); render(); writeUrlState(); }));
       const r = $('radius-slider'), marca = () => { $('radius-value').textContent = radiusPx.toLocaleString(LOCAL, { minimumFractionDigits: 1 }); };
       marca(); r.addEventListener('input', () => { radiusPx = +r.value; marca(); render(); });
-      render(); cintila(); setTimeout(mede, 2500);
+      for (const g of ['pointerdown', 'wheel', 'keydown', 'touchstart']) addEventListener(g, assenta, { once: true, passive: true, capture: true });
+      render(); map.once('idle', () => setTimeout(assenta, 4000)); setTimeout(assenta, 12000);   // sem rede para o mapa base, o idle pode não vir
+     
       requestAnimationFrame(() => requestAnimationFrame(() => { const l = $('loading'); if (l) { l.classList.add('done'); setTimeout(() => l.remove(), 500); } }));
       document.dispatchEvent(new Event('templos-prontos'));
     } catch (e) {
@@ -309,7 +322,7 @@
 
   // o que o tour usa
   window.templos = {
-    map, brilho, infoNum, contexto(t) { $('context-line').textContent = t; $('na-tela').textContent = ''; }, carregaNomes, fetchGz, deltas: graus,
+    map, brilho, assenta, infoNum, contexto(t) { $('context-line').textContent = t; $('na-tela').textContent = ''; }, carregaNomes, fetchGz, deltas: graus,
     camadas(f) { camadaExtra = f; showTooltip(null); render(); },
     redesenha() { if (camadaExtra && !perdido) overlay.setProps({ layers: camadaExtra() }); },
     focoVertente() { const f = activeFocus(); return f === null ? null : granularity === 'fina' ? legendFina[f].coarseIdx : f; },
