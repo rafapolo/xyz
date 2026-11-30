@@ -1,11 +1,12 @@
 # Webdoc dos templos
 
-Filme de cerca de 73 s (teto 120 s), 9 cenas, pt e en. Só Esc, espaço e M. Fatos e conferência em `achados.md`; roteiro, adaptador e som em `src/tour-templos.js`; motor (`tour.js`, `som.js`) copiado da skill webdoc, sem mudança.
+Filme de cerca de 97 s (teto 120 s), 10 cenas, pt e en. Só Esc, espaço e M. Fatos e conferência em `achados.md`; roteiro, adaptador e som em `src/tour-templos.js`; motor (`tour.js`, `som.js`) copiado da skill webdoc, sem mudança.
 
 | # | cena | câmera | o que aparece | número |
 |---|---|---|---|---|
-| 1 | abertura | Brasil, zoom 3,9 | tudo | templos no mapa |
+| 1 | abertura | Brasil, zoom 3,9 | 2 s para cada uma das 8 vertentes (nome, contagem, frase e timbre), depois tudo | templos no mapa |
 | 2 | só "IGREJA" | São Paulo | nome anotado = "IGREJA" | contado em `nomes.bin.gz` |
+| 2b | CNPJ | São Paulo | com CNPJ no CEP, depois sem | 206.623 e 73% |
 | 3 | paradoxo | Sudeste | católicos e evangélicos | 56,7% e 3,1 |
 | 4 | fiéis | Belo Horizonte | católicos | 792 e 121 |
 | 5 | municípios | Nordeste | católicos e evangélicos | 4.881 e 3.760 |
@@ -24,4 +25,4 @@ Filme de cerca de 73 s (teto 120 s), 9 cenas, pt e en. Só Esc, espaço e M. Fat
 Dó maior pentatônico, 76 bpm. Católica: sino. Evangélica: órgão e palma no 2 e no 4. Umbanda e candomblé: atabaque (3-3-4-2-4) e tambor grave. Espírita: corda suave. Outras: nota aguda curta. Não classificado: sopro. O peso vem da mistura das classes à vista; o zoom abre ritmo, baixo e melodia.
 
 ## Conferido
-Suíte 11 de 11; tempo real na GPU em 72,8 s, 8 ms por quadro (mediana), sem erro no console; pico do som por cena entre 0,12 e 0,31. **De ouvido ninguém conferiu.**
+Tempo real na GPU em 97 s, 8 ms por quadro (mediana), sem erro no console; pico do som por cena entre 0,12 e 0,31. **De ouvido ninguém conferiu.**
