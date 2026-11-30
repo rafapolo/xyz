@@ -30,6 +30,8 @@ const CLOSE = "<!-- seo:end -->";
 const FORA = new Set([
   "_layouts/default.html",
   "dataviz/eleicoes/src/index.html", // fonte do build; o publicado é dataviz/eleicoes/
+  "dataviz/religioes/igrejas/src/index.html", // fonte do build; o publicado é dataviz/religioes/igrejas/
+  "dataviz/religioes/igrejas/tour/index.html", // link do tour: redireciona para ../?tour=1
   "municipio.html", // redireciona para dataviz/municipios/
   "dataviz/municipio/index.html", // endereço antigo: redireciona para dataviz/municipios/
   "dataviz/municipio/todos/index.html", // endereço antigo do índice: idem

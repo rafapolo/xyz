@@ -1,0 +1,57 @@
+/* o que esta página muda na moldura comum; liga por último */
+:root { --tour-acento:#f0a35e; --tour-papel:#eef1f6; --tour-fundo:#0b0f1a; --tour-titulo:'Inter',Helvetica,sans-serif; --tour-ui:'Inter',Helvetica,sans-serif; }
+html, body { overflow:hidden; overscroll-behavior:none; }
+.panel { box-sizing:border-box; }
+#canto { z-index:1100; }
+#btSom, #btTour { min-width:var(--ctl); }
+#linguas button { font-family:var(--mono); }
+#legend { top:56px; right:16px; max-height:calc(100dvh - 150px); overflow-y:auto; }
+#info { top:16px; left:16px; max-width:min(320px, calc(100vw - 420px)); }
+#legend-items { max-height:none; }
+#legend button.item { width:100%; border:0; background:none; color:inherit; font:inherit; text-align:left; }
+#legend .item:focus-visible, .segmented button:focus-visible, #notas .fecha:focus-visible, #aviso-bt:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+.count, #context-line, .cnpj-counts, #radius-value { font-variant-numeric:tabular-nums; }
+.segmented button[aria-pressed="true"] { background:rgba(108,142,255,0.18); color:#a9bcff; }
+.segmented button { color:var(--ink2); }
+#puxador { display:none; }
+#notas { top:56px; right:16px; width:min(440px, calc(100vw - 32px)); max-height:calc(100dvh - 72px); overflow-y:auto; padding:16px 18px; z-index:1200; font-size:13px; line-height:1.55; color:var(--ink2); }
+#notas h2 { font-size:15px; color:var(--ink); margin:0 0 8px; padding-right:40px; }
+#notas h3 { font-size:12px; color:var(--ink); margin:14px 0 4px; }
+#notas p { margin:0 0 8px; }
+#notas a { color:#a9bcff; }
+#notas .fecha { position:absolute; top:8px; right:8px; width:32px; height:32px; border:0; border-radius:999px; background:none; color:var(--ink2); font-size:14px; cursor:pointer; }
+#aviso { position:fixed; inset:0; z-index:8000; display:grid; place-content:center; justify-items:center; gap:14px; padding:24px; text-align:center; background:rgba(11,15,26,0.92); color:var(--ink); }
+#aviso p { max-width:420px; margin:0; line-height:1.5; }
+#aviso-bt { min-height:44px; padding:0 22px; border:0; border-radius:999px; background:var(--accent); color:#0b0f1a; font:600 14px 'Inter',sans-serif; cursor:pointer; }
+.maplibregl-ctrl-bottom-right { z-index:900; }
+
+body.em-tour :is(#info, #legend, #point-tooltip) { display:none !important; }
+
+@media (max-width: 720px) {
+  .maplibregl-ctrl-group button { width:44px !important; height:44px !important; }
+  .maplibregl-ctrl-bottom-right { bottom:calc(56px + env(safe-area-inset-bottom)); transition:opacity .2s; }
+  body.gaveta .maplibregl-ctrl-bottom-right { opacity:0; visibility:hidden; }
+  #legend, #legend.collapsed { position:fixed; left:0; right:0; top:auto; bottom:0; width:100%; padding:0 14px calc(14px + env(safe-area-inset-bottom)); border-radius:16px 16px 0 0; opacity:1;
+    max-height:calc(var(--vvh, 100dvh) * 0.72); transform:translateY(calc(100% - 52px - env(safe-area-inset-bottom))); transition:transform .28s cubic-bezier(.4,0,.2,1); z-index:1080; }
+  body.gaveta #legend { transform:none; }
+  /* fechada: o que está abaixo do puxador não pega foco nem leitor de tela */
+  body:not(.gaveta) #legend > :not(#puxador) { visibility:hidden; }
+  #legend.collapsed .legend-body, #legend.collapsed .drawer-section { display:block; }
+  #puxador { display:grid; place-items:center; width:100%; height:44px; border:0; background:none; cursor:pointer; }
+  #puxador span { width:40px; height:4px; border-radius:2px; background:var(--ink3); }
+  #collapse-legend { display:none; }
+  #legend .item { min-height:44px; }
+  #granularity-select { height:44px; }
+  #clear-focus { min-height:44px; }
+  .segmented button { min-height:44px; }
+  #radius-slider { height:44px; }
+  #legend #info { position:static; max-width:none; padding:0 0 10px; border:0; background:none; }
+  #notas { top:auto; left:0; right:0; bottom:0; width:100%; max-height:calc(var(--vvh, 100dvh) * 0.78); border-radius:16px 16px 0 0; padding-bottom:calc(16px + env(safe-area-inset-bottom)); }
+  #notas .fecha { width:44px; height:44px; }
+  #tour-botoes button { min-width:44px; min-height:44px; }
+}
+.anel { width:46px; height:46px; border:2px solid var(--tour-acento); border-radius:50%; box-shadow:0 0 18px rgba(240,163,94,0.55); pointer-events:none; }
+/* o que nasce vazio e é preenchido depois já tem altura: sem salto na abertura */
+#context-line { min-height:35px; }
+.cnpj-counts { min-height:15px; }
+@media (min-width: 721px) { #legend-items { min-height:380px; } }

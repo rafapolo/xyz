@@ -1,0 +1,27 @@
+# Templos Religiosos do Brasil
+
+Mapa dos 765.591 templos do Censo 2022 (CNEFE), por vertente e denominação. Método em `../metodologia.md`.
+
+- Fontes em `src/`. `bun install && bun run build` gera `index.html`, `sw.js` e `js/` (commitados: o deploy do repositório publica a pasta como está). Depois de rodar `../dados/gerar_data_json.py` ou `gerar_fatos.py`, rode o build.
+- `bun run dev` serve a pasta em http://localhost:8810/ ; `SITE_URL=http://localhost:8810/ PRONTO="!document.getElementById('loading')&&window.templos" bun test tests/plataforma.test.ts` e `TOUR_URL=… bun test tests/tour.test.ts`.
+- Tour: `?tour=1` (`&lang=en` em inglês) ou `/tour/`.
+
+## Desempenho
+
+Lighthouse 12.8 (mediana de 3, chromium do Playwright com GPU, servidor local com gzip), 2026-11-30:
+
+| | celular antes → depois | desktop antes → depois |
+|---|---|---|
+| Desempenho | 53 → 98 | 71 → 100 |
+| Acessibilidade | 100 → 100 | 100 → 100 |
+| Boas práticas | 96 → 100 | 100 → 100 |
+| SEO | 100 → 100 | 100 → 100 |
+| LCP simulado | 19,2 s → 1,7 s | 5,4 s → 0,4 s |
+| CLS | 0 → 0,009 | 0,015 → 0,001 |
+| Baixado | 7,1 → 5,6 MB | 7,7 → 5,0 MB |
+
+CLS pelo `PerformanceObserver`, abertura e tour inteiro: 0,001. Memória no tour (GPU, um processo de página): até 714 MB. O painel sai pronto no HTML (build lê `meta.json`), sem esperar os scripts.
+
+Abertura: HTML 17 KB + app 20 KB + vendor 442 KB em gzip, pontos 2,7 MB. Sob demanda: nomes 2,4 MB (primeiro ponto tocado ou tour) e fflate (só sem `DecompressionStream`). Suíte da plataforma: 8 de 26 → todas verdes (chromium e webkit, com os estados extras do axe).
+
+Fora do padrão da platonizar, de propósito: tema só escuro (o mapa base e as cores da legenda foram feitos para ele).

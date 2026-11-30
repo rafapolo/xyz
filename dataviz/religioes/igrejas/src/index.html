@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Templos Religiosos do Brasil por Vertente</title>
+<meta name="theme-color" content="#0b0f1a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛪</text></svg>">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="d2597bf7-73e0-4e7e-b353-1202d9f72b7d"></script>
+</head>
+<body>
+<div id="map" role="application" aria-label="Mapa"></div>
+<div id="loading" role="status" aria-live="polite">
+  <div class="orbit" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div id="loading-msg" data-t="carregando">carregando 765 mil templos…</div>
+  <div class="sub" id="loading-sub"></div>
+</div>
+<div id="aviso" role="alert" hidden><p id="aviso-msg"></p><button type="button" id="aviso-bt" data-t="recarregar">Recarregar</button></div>
+
+<div id="info" class="panel">
+  <div class="eyebrow">IBGE Censo 2022 · CNEFE</div>
+  <h1 data-t="titulo">Templos Religiosos do Brasil por Vertente</h1>
+  <div id="context-line"></div>
+  <div id="filter-chips"></div>
+</div>
+<div id="legend" class="panel">
+  <button type="button" id="puxador" data-ta="puxador" aria-label="Abrir ou recolher a legenda" aria-expanded="false" aria-controls="legend"><span></span></button>
+  <div class="legend-head">
+    <span class="legend-title" id="legend-title">Vertente</span>
+    <button type="button" id="collapse-legend" data-ta="recolher" aria-label="Recolher legenda" aria-expanded="true">›</button>
+  </div>
+  <div class="legend-body">
+    <select id="granularity-select" data-ta="nivel" aria-label="Nível de detalhe da classificação religiosa">
+      <option value="coarse" data-t="nivel_v">Vertente · 9 categorias</option>
+      <option value="fina" data-t="nivel_d">Denominação · nomenclatura 2010</option>
+    </select>
+    <button type="button" id="clear-focus" data-t="limpar" hidden>✕ Limpar seleção</button>
+    <div id="legend-items"></div>
+  </div>
+  <div class="drawer-section">
+    <div class="size-row">
+      <label for="radius-slider"><span data-t="tamanho">Tamanho do ponto</span> <span id="radius-value"></span></label>
+      <input type="range" id="radius-slider" min="0.8" max="6" step="0.1" value="2.2">
+    </div>
+    <div class="cnpj-row">
+      <span class="cnpj-label" id="cnpj-label">CNPJ</span>
+      <div class="segmented" id="cnpj-filter" role="group" aria-labelledby="cnpj-label">
+        <button type="button" data-cnpj="todos" data-t="c_todos" aria-pressed="true">Todos</button>
+        <button type="button" data-cnpj="com" data-t="c_com" aria-pressed="false">Só com CNPJ</button>
+        <button type="button" data-cnpj="sem" data-t="c_sem" aria-pressed="false">Só sem CNPJ</button>
+      </div>
+      <div class="cnpj-counts" id="cnpj-counts"></div>
+    </div>
+  </div>
+</div>
+<div id="point-tooltip"></div>
+
+<div id="canto">
+  <button type="button" id="btTour" hidden data-ta="tour_rot" aria-label="Tour de 2 minutos"><span data-t="tour_bt">▶ Tour</span></button>
+  <button type="button" id="btNotas" aria-expanded="false" aria-controls="notas" data-t="sobre_bt">Sobre</button>
+  <button type="button" id="btSom" class="mudo" data-ta="som_bt" aria-label="Som do mapa (M)" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="onda" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="corta" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+  <div id="linguas" role="group" data-ta="lingua" aria-label="Idioma"><button type="button" data-l="pt" lang="pt-BR" aria-pressed="true">PT</button><button type="button" data-l="en" lang="en" aria-pressed="false">EN</button></div>
+</div>
+<section id="notas" class="panel" data-ta="sobre_bt" aria-label="Sobre" hidden>
+  <button class="fecha" type="button" data-ta="fechar" aria-label="Fechar">✕</button>
+  <div id="notas-corpo"></div>
+</section>
+</body>
+</html>
