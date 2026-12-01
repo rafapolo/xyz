@@ -166,22 +166,28 @@ test("o conferidor recusa roteiro longo, sem inglês, com número digitado ou se
   expect((await erros(`Array.from({ length: 9 }, () => (${c("{ pt: 'oi', en: 'hi' }", ", dur: 14000")}))`)).join()).toContain("teto");
 }), 150000);
 
-test("abertura: 2 s e uma frase para cada uma das 8 vertentes, e o mapa inteiro volta", () => com("", async (pg) => {
-  const passo = await roda<any[]>(pg, `(async () => { await tour.mostra(0); await new Promise((ok) => setTimeout(ok, 1500)); const vistos = [];
-    for (let v = 0; v < 8; v++) { __roteiro[0].quadro((5500 + v * 2000 + 500) / 23500); const e = document.getElementById('tour-vertente');
-      vistos.push([e.querySelector('b').textContent, e.querySelector('span').textContent, templos.filtro(), document.getElementById('tour-frase').textContent]); }
-    __roteiro[0].quadro(0.98); vistos.push([!!document.getElementById('tour-vertente'), templos.filtro(), document.getElementById('tour-frase').textContent]); return vistos; })()`);
-  // a frase do total fica pelo menos 5 s na tela antes do desfile
-  expect(await roda<any[]>(pg, "(() => { __roteiro[0].quadro(5400 / 23500); return [!!document.getElementById('tour-vertente'), templos.filtro()]; })()")).toEqual([false, "tudo"]);
-  expect(new Set(passo.slice(0, 8).map((p) => p[0])).size).toBe(8);
-  expect(passo.slice(0, 8).map((p) => p[2])).toEqual(["v0", "v1", "v2", "v3", "v4", "v5", "v6", "v7"]);
-  expect(new Set(passo.slice(0, 8).map((p) => p[3])).size).toBe(8);
-  expect(passo.map((p) => p.join(" ")).join(" ")).not.toMatch(/[{}]|NaN|undefined/);
-  expect(passo[0][3]).toBe("55% são da Assembleia de Deus.");
-  expect(passo[8].slice(0, 2)).toEqual([false, "tudo"]);
-  expect(passo[8][2]).toContain("772.826");
-  // as frases curtas seguem a mesma regra do roteiro: sem algarismo digitado, nos dois idiomas
-  expect(await roda<string[]>(pg, "tourConfere(__vertentes.map((f, i) => ({ id: 'v' + i, kicker: { pt: 'k', en: 'k' }, frase: f })), ['pt', 'en'], null).erros")).toEqual([]);
+test("cenas de tempo: a linha acende no mês da cena e os números saem da linha do tempo", () => com("", async (pg) => {
+  const ids = ["cadastro-1990", "onda", "hora", "virada"];
+  // frases: a cena parada, com a legenda posta (tour.mostra)
+  const frases = await roda<string[]>(pg, `(async () => { const r = []; for (const id of ${JSON.stringify(ids)}) {
+    await tour.mostra(__roteiro.findIndex((c) => c.id === id));
+    for (let k = 0; k < 60; k++) { const f = document.getElementById('tour-frase').textContent; if (f && !f.includes('…') && f !== r.at(-1)) break; await new Promise((ok) => setTimeout(ok, 200)); }
+    r.push(document.getElementById('tour-frase').textContent); } tour.parar(); return r; })()`);
+  await pg.waitForFunction("!tour.ativo()");
+  // meses: o fim de cada cena de tempo (quadro(1)) põe a linha no mês dela
+  const meses = await roda<number[]>(pg, `(async () => { await window.linha.liga(true); const r = [];
+    for (const id of ${JSON.stringify(ids)}) { __roteiro.find((c) => c.id === id).quadro(1); r.push(window.linha.estado()); } return r; })()`);
+  const cenas = ids.map((id, k) => [id, meses[k], frases[k]]);
+  const mes = (a: number) => (a - 1900) * 12 + 11;
+  expect(meses).toEqual([mes(1990), mes(2013), mes(2013), mes(2018)]);
+  // conferidos por outra via em design/achados.md (parquet da Receita e o binário decodificado em Python)
+  expect(cenas[0][2]).toContain("45.353");
+  expect(cenas[1][2]).toContain("2013"); expect(cenas[1][2]).toContain("11.867"); expect(cenas[1][2]).toContain("75%");
+  expect(cenas[2][2]).toContain("59 minutos");
+  expect(cenas[3][2]).toContain("24.458");
+  expect(cenas.map((c) => c[2]).join(" ")).not.toMatch(/[{}]|NaN|undefined/);
+  // ao menos 1/3 das cenas vem do tempo (regra da skill webdoc)
+  expect(await roda<number>(pg, "__roteiro.filter((c) => c.tempo).length / __roteiro.length")).toBeGreaterThanOrEqual(1 / 3);
 }), 150000);
 
 test("linha do tempo: abre, anda, conta certo, obedece à legenda, guarda o mês no endereço e fecha", () => com("?mes=2000-06", async (pg) => {

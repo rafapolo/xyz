@@ -7,48 +7,53 @@
   const EV = (c) => c === 0 || c === 2 || c === 3, CAT_ = (c) => c === 1, AFRO = (c) => c === 5;
   const ROCINHA = [-43.248273, -22.988043], AMAJARI = [-64.185356, 3.926873];
 
+  // tempo: mês desde jan/1900, como em tempo.js; a cena de tempo liga a linha e a faz andar de `de` até `ate`
+  const MES = (a, m = 12) => (a - 1900) * 12 + m - 1;
+  const SP = [-46.63, -23.55];
   const roteiro = [
-    { id: 'abertura', camera: { centro: [-52.5, -14.5], zoom: 3.9, pitch: 0, bearing: 0 }, deriva: { zoom: 0.35 }, filtro: 'tudo', raio: 1.6, dur: 23500, voo: 0.1, quadro: (k) => desfila(k * 23500),
+    { id: 'abertura', forma: 'todo', camera: { centro: [-52.5, -14.5], zoom: 3.9, pitch: 0, bearing: 0 }, deriva: { zoom: 0.35 }, filtro: 'tudo', raio: 1.6, voo: 0.1,
       kicker: { pt: 'Brasil · 2022 · IBGE', en: 'Brazil · 2022 · IBGE' },
-      frase: { pt: '{total} templos: cada ponto é um endereço anotado de porta em porta no Censo.', en: '{total} temples: each dot is an address noted door to door by the Census.' },
+      frase: { pt: '{total} templos: cada ponto é um endereço anotado de porta em porta pelo Censo de 2022.', en: '{total} temples: each dot is an address noted door to door by the 2022 Census.' },
       som: { raiz: 0, fato: { valor: 'total', min: 1000, max: 1000000, escala: 'log' } } },
-    { id: 'so-igreja', camera: { centro: [-46.63, -23.55], zoom: 9.4, pitch: 35, bearing: -10 }, arco: { zoom: -1.2 }, deriva: { zoom: 0.4, bearing: 14 }, filtro: 'igreja', raio: 2.2,
-      kicker: { pt: 'São Paulo e o Brasil · 2022 · IBGE', en: 'São Paulo and Brazil · 2022 · IBGE' },
-      frase: { pt: 'No país, {so_igreja} deles têm um nome só: “IGREJA”. O Censo não anotou de quem.', en: 'Nationwide, {so_igreja} of them have a single name: “IGREJA”, church. The Census did not note whose.' },
-      som: { raiz: -2, fato: { valor: 'so_igreja', min: 1000, max: 1000000, escala: 'log' } } },
-    { id: 'cnpj', camera: { centro: [-46.63, -23.56], zoom: 11, pitch: 45, bearing: 16 }, arco: { zoom: -0.5 }, deriva: { bearing: 22, zoom: 0.4 }, filtro: 'comcnpj', raio: 2.6, dur: 11000, quadro: (k) => viraCnpj(k),
+    { id: 'cadastro-1990', forma: 'tempo', camera: { centro: [-50, -15.5], zoom: 4.2, pitch: 0, bearing: 0 }, deriva: { zoom: 0.25 }, tempo: { de: MES(1985), ate: MES(1990) },
+      kicker: { pt: 'Brasil · 1990 · Receita Federal', en: 'Brazil · 1990 · Receita Federal' },
+      frase: { pt: 'Antes do Censo, o cadastro: em 1990, a Receita tinha {at1990} CNPJs religiosos ativos.', en: 'Before the Census, the registry: in 1990, the tax office listed {at1990} active religious CNPJs.' },
+      som: { raiz: -2, fato: { valor: 'at1990', min: 1000, max: 1000000, escala: 'log' } } },
+    { id: 'onda', forma: 'tempo', camera: { centro: SP, zoom: 8.6, pitch: 30, bearing: -8 }, arco: { zoom: -1.4 }, deriva: { zoom: 0.4, bearing: 10 }, tempo: { de: MES(1991, 1), ate: MES(2013) },
+      kicker: { pt: 'São Paulo e o Brasil · 1991–2013 · Receita Federal', en: 'São Paulo and Brazil · 1991–2013 · Receita Federal' },
+      frase: { pt: 'Depois, a onda. Em {pico_ano|ano}, o ano recorde, abriram {pico_n}: {pico_ev}% deles evangélicos.', en: 'Then the wave. In {pico_ano|ano}, the record year, {pico_n} opened: {pico_ev}% of them evangelical.' },
+      som: { raiz: 0, fato: { serie: 'por_ano', ms: 5000 } } },
+    { id: 'hora', forma: 'escala humana', camera: { centro: [-46.6, -23.6], zoom: 10.6, pitch: 45, bearing: 18 }, arco: { zoom: -0.6 }, deriva: { bearing: 20, zoom: 0.3 }, tempo: { de: MES(2013, 1), ate: MES(2013) },
+      kicker: { pt: 'São Paulo · 2013 · Receita Federal', en: 'São Paulo · 2013 · Receita Federal' },
+      frase: { pt: 'Naquele ano, um CNPJ evangélico novo a cada {min_ev} minutos, dia e noite.', en: 'That year, a new evangelical CNPJ every {min_ev} minutes, day and night.' },
+      som: { raiz: 2, fato: { valor: 'min_ev', min: 1, max: 1000, escala: 'log' } } },
+    { id: 'virada', forma: 'tempo', camera: { centro: [-47.5, -19], zoom: 5.4, pitch: 20, bearing: -6 }, arco: { zoom: -0.8 }, deriva: { zoom: 0.25 }, tempo: { de: MES(2018, 7), ate: MES(2018) },
+      kicker: { pt: 'Brasil · 2018 · Receita Federal', en: 'Brazil · 2018 · Receita Federal' },
+      frase: { pt: 'Em 2018, {sai18} saíram do cadastro de uma vez: a Receita declarou inaptos os que não entregavam declaração.', en: 'In 2018, {sai18} left the registry at once: the tax office declared unfit those that filed no returns.' },
+      som: { raiz: -5, fato: { valor: 'sai18', min: 100, max: 100000, escala: 'log' } } },
+    { id: 'cnpj', forma: 'contraste', camera: { centro: [-46.63, -23.56], zoom: 11, pitch: 45, bearing: 16 }, arco: { zoom: -0.5 }, deriva: { bearing: 22, zoom: 0.4 }, filtro: 'comcnpj', raio: 2.6, quadro: (k) => viraCnpj(k),
       kicker: { pt: 'São Paulo e o Brasil · Censo 2022 e CNPJ 2026 · IBGE e Receita Federal', en: 'São Paulo and Brazil · 2022 Census and 2026 registry · IBGE and Receita Federal' },
-      frase: { pt: 'São {cnpj} CNPJs religiosos ativos para {total} templos: ao menos {sem_pct}% não têm um só seu.', en: 'There are {cnpj} active religious CNPJs for {total} temples: at least {sem_pct}% have none of their own.' },
+      frase: { pt: 'Hoje são {cnpj} CNPJs ativos para {total} templos: ao menos {sem_pct}% não têm um só seu.', en: 'Today there are {cnpj} active CNPJs for {total} temples: at least {sem_pct}% have none of their own.' },
       som: { raiz: -3, fato: { valor: 'sem_pct', min: 0, max: 100 } } },
-    { id: 'paradoxo', camera: { centro: [-43.5, -17.5], zoom: 5.3, pitch: 20, bearing: 6 }, arco: { zoom: -0.6 }, deriva: { zoom: 0.3, bearing: -8 }, filtro: 'catev', raio: 1.6, literais: ['10'],
+    { id: 'paradoxo', forma: 'contraste', camera: { centro: [-43.5, -17.5], zoom: 5.3, pitch: 20, bearing: 6 }, arco: { zoom: -0.6 }, deriva: { zoom: 0.3, bearing: -8 }, filtro: 'catev', raio: 1.6, literais: ['10'],
       kicker: { pt: 'Brasil · 10 anos ou mais · 2022 · IBGE', en: 'Brazil · aged 10 and over · 2022 · IBGE' },
       frase: { pt: '{cat_pct|1}% se dizem católicos. Mas há {razao|1} templos evangélicos para cada igreja católica identificada.', en: '{cat_pct|1}% say they are Catholic. Yet there are {razao|1} evangelical temples per identified Catholic church.' },
       som: { raiz: 0, fato: { valor: 'razao', min: 0, max: 5 } } },
-    { id: 'fieis', camera: { centro: [-43.94, -19.92], zoom: 10.4, pitch: 40, bearing: 22 }, arco: { zoom: -1 }, deriva: { bearing: 18, zoom: 0.3 }, filtro: 'cat', raio: 3.2,
-      kicker: { pt: 'Belo Horizonte e o Brasil · 2022 · IBGE', en: 'Belo Horizonte and Brazil · 2022 · IBGE' },
-      frase: { pt: 'São {f_cat} católicos para cada igreja católica e só {f_ev} evangélicos para cada templo evangélico.', en: 'There are {f_cat} Catholics per Catholic church and just {f_ev} evangelicals per evangelical temple.' },
-      som: { raiz: 3, fato: { valor: 'f_cat', min: 10, max: 1000, escala: 'log' } } },
-    { id: 'municipios', camera: { centro: [-40.5, -9], zoom: 6, pitch: 25, bearing: -12 }, arco: { zoom: -0.8 }, deriva: { bearing: 12, zoom: 0.2 }, filtro: 'catev', raio: 2,
-      kicker: { pt: 'Municípios · 2022 · IBGE', en: 'Municipalities · 2022 · IBGE' },
-      frase: { pt: 'Em {mun_maj} municípios a maioria é católica. Em {mun_ev} deles, há mais templos evangélicos identificados que católicos.', en: 'In {mun_maj} municipalities most people are Catholic. In {mun_ev} of them, identified evangelical temples outnumber Catholic ones.' },
-      som: { raiz: -4, fato: { valor: 'mun_ev', min: 100, max: 5570, escala: 'log' } } },
-    { id: 'rocinha', camera: { centro: ROCINHA, zoom: 14.4, pitch: 50, bearing: 30 }, arco: { zoom: -2.4 }, deriva: { bearing: 30, zoom: 0.3 }, filtro: 'tudo', raio: 4.2, anel: ROCINHA, literais: ['500'],
+    { id: 'rocinha', forma: 'personagem', camera: { centro: ROCINHA, zoom: 14.4, pitch: 50, bearing: 30 }, arco: { zoom: -2.4 }, deriva: { bearing: 30, zoom: 0.3 }, filtro: 'tudo', raio: 4.2, anel: ROCINHA, literais: ['500'],
       kicker: { pt: 'Rocinha · Rio de Janeiro · 2022 · IBGE', en: 'Rocinha · Rio de Janeiro · 2022 · IBGE' },
-      frase: { pt: 'Nada no mapa é mais denso: {roc} templos em um raio de 500 m. {roc_ev} evangélicos, {roc_cat} católicos.', en: 'Nothing on the map is denser: {roc} temples within 500 m. {roc_ev} evangelical, {roc_cat} Catholic.' },
+      frase: { pt: 'Na Rocinha, a onda virou paisagem: {roc} templos em 500 m. {roc_ev} evangélicos, {roc_cat} católicos.', en: 'In Rocinha the wave became the landscape: {roc} temples within 500 m. {roc_ev} evangelical, {roc_cat} Catholic.' },
       som: { raiz: 5, fato: { valor: 'roc', min: 1, max: 200, escala: 'log' } } },
-    { id: 'terreiros', camera: { centro: [-38.46, -12.93], zoom: 11.2, pitch: 40, bearing: -20 }, arco: { zoom: -2 }, deriva: { bearing: 18, zoom: 0.3 }, filtro: 'afro', raio: 3.6,
+    { id: 'terreiros', forma: 'contraste', camera: { centro: [-38.46, -12.93], zoom: 11.2, pitch: 40, bearing: -20 }, arco: { zoom: -2 }, deriva: { bearing: 18, zoom: 0.3 }, filtro: 'afro', raio: 3.6,
       kicker: { pt: 'Salvador · Bahia · 2022 · IBGE', en: 'Salvador · Bahia · 2022 · IBGE' },
       frase: { pt: 'Na Bahia, um terreiro identificado para cada {afro_ba} adeptos. No Rio Grande do Sul, para cada {afro_rs}.', en: 'In Bahia, one identified terreiro per {afro_ba} followers. In Rio Grande do Sul, one per {afro_rs}.' },
       som: { raiz: -2, fato: { valor: 'afro_ba', min: 10, max: 300, escala: 'log' } } },
-    { id: 'isolado', camera: { centro: AMAJARI, zoom: 7.6, pitch: 30, bearing: 10 }, arco: { zoom: -2.6 }, deriva: { zoom: -0.9, bearing: -14 }, filtro: 'tudo', raio: 5, anel: AMAJARI,
-      kicker: { pt: 'Amajari · Roraima · 2022 · IBGE', en: 'Amajari · Roraima · 2022 · IBGE' },
-      frase: { pt: 'E o mais sozinho do mapa: o templo vizinho mais perto fica a {isolado_km} km.', en: 'And the loneliest on the map: the nearest neighbouring temple is {isolado_km} km away.' },
-      som: { raiz: -5, fato: { valor: 'isolado_km', min: 1, max: 200, escala: 'log' } } },
-    { id: 'fecho', camera: { centro: [-52.5, -14.5], zoom: 3.9, pitch: 0, bearing: 0 }, deriva: { zoom: -0.15 }, filtro: 'tudo', raio: 1.6,
+    { id: 'fecho', forma: 'típico', camera: { centro: [-52.5, -14.5], zoom: 3.9, pitch: 0, bearing: 0 }, deriva: { zoom: -0.15 }, filtro: 'tudo', raio: 1.6,
       kicker: { pt: 'Brasil · 2022 · IBGE', en: 'Brazil · 2022 · IBGE' },
-      frase: { pt: 'Metade dos templos do mapa tem outro a até {vizinho_m} metros.', en: 'Half the temples on the map have another within {vizinho_m} metres.' },
+      frase: { pt: 'No templo típico do Brasil, o vizinho mais perto fica a {vizinho_m} metros.', en: 'For the typical temple in Brazil, the nearest neighbour is {vizinho_m} metres away.' },
       som: { raiz: 0, fato: { valor: 'vizinho_m', min: 10, max: 10000, escala: 'log' } } },
   ];
+  // cena de tempo: a linha do tempo acende e anda de `de` até `ate` nos primeiros 70% da cena
+  for (const c of roteiro) if (c.tempo) { const { de, ate } = c.tempo; c.quadro = (k) => window.linha?.poe(de + (ate - de) * Math.min(1, k / 0.7), k < 0.75); }
 
   const D = () => P.dados();
   const FILTROS = {
@@ -60,41 +65,8 @@
     semcnpj: () => { const f = D().FLAGS; return (i) => !(f[i] & 1); },
     igreja: () => { const { NOME_IDX, NOMES } = D(); const k = NOMES.indexOf('IGREJA'); return (i) => NOME_IDX[i] === k; },
   };
-  // abertura: 1 s para cada uma das 8 vertentes classificadas (idx 0 a 7 da legenda), depois o mapa inteiro
-  const DESFILE = { ini: 5500, passo: 2000, n: 8 };   // 5,5 s para ler a frase do total com o mapa inteiro; 2 s por vertente
-  const FRASES_V = [
-    { pt: '{ad}% são da Assembleia de Deus.', en: '{ad}% are Assembly of God.' },
-    { pt: 'Tem menos templos que a Assembleia de Deus.', en: 'Fewer temples than Assembly of God alone.' },
-    { pt: '{bat}% são da Igreja Batista.', en: '{bat}% are Baptist.' },
-    { pt: 'O nome não diz de qual igreja.', en: 'The name does not say which church.' },
-    { pt: '{esp}% só aparecem pelo nome.', en: '{esp}% show up by name only.' },
-    { pt: '{afro3}% ficam na Bahia, em São Paulo e no Rio.', en: '{afro3}% are in Bahia, São Paulo and Rio.' },
-    { pt: '{salao}% se anotam “Salão do Reino”.', en: '{salao}% are noted as “Kingdom Hall”.' },
-    { pt: '{morm}% são mórmons.', en: '{morm}% are Mormon.' },
-  ];
-  let VALORES = null;
-  for (let v = 0; v < DESFILE.n; v++) FILTROS['v' + v] = () => { const c = D().CAT[2]; return (i) => c[i] === v; };
-  let vertente = -1, vozVertente = null, rotulo = null;
-  function mostraVertente(v) {
-    if (v < 0) { rotulo?.remove(); rotulo = null; vertente = -1; return; }
-    if (v === vertente) return;
-    vertente = v;
-    const l = D().legend[v];
-    if (!rotulo) { rotulo = document.createElement('div'); rotulo.id = 'tour-vertente'; rotulo.setAttribute('aria-hidden', 'true'); document.body.append(rotulo); }
-    rotulo.innerHTML = '<i></i><b></b><span></span>';
-    rotulo.querySelector('i').style.background = l.cor;
-    rotulo.querySelector('b').textContent = nomeCat(l).replace(/ \(.*\)$/, '');
-    rotulo.querySelector('span').textContent = new Intl.NumberFormat(LOCAL).format(l.n);
-    P.raio(2.2); P.filtra('v' + v, FILTROS['v' + v]());
-    vozVertente = CLASSE[v];
-    // a legenda do filme passa a ser a frase da vertente
-    VALORES ||= adaptador.valores();
-    const fr = document.getElementById('tour-frase');
-    if (fr) fr.textContent = FRASES_V[v][LINGUA].replace(/\{(\w+)\}/g, (_, k) => Math.round(VALORES[k]));
-    document.getElementById('tour-cap')?.classList.add('on');
-    window.som?.fato(lim(Math.log10(l.n) / 6, 0, 1));
-    vozVertente = null;
-  }
+  let rotulo = null, vozVertente = null;
+  function mostraVertente(v) { if (v < 0) { rotulo?.remove(); rotulo = null; } }   // tira o rótulo da cena do CNPJ
   // cena do CNPJ: primeiro os templos com CNPJ no CEP, depois os sem; o rótulo não traz contagem (ver design/achados.md)
   function viraCnpj(k) {
     const sem = k > 0.55, chave = sem ? 'semcnpj' : 'comcnpj';
@@ -102,15 +74,6 @@
     const txt = LINGUA === 'en' ? (sem ? 'No CNPJ found in the postcode' : 'CNPJ in the same postcode') : sem ? 'Sem CNPJ no mesmo CEP' : 'Com CNPJ no mesmo CEP';
     if (rotulo.textContent !== txt) { rotulo.innerHTML = '<b></b>'; rotulo.querySelector('b').textContent = txt; }
     if (P.filtro() !== chave) P.filtra(chave, FILTROS[chave]());
-  }
-  function desfila(ms) {
-    const v = Math.floor((ms - DESFILE.ini) / DESFILE.passo);
-    if (v >= 0 && v < DESFILE.n) return mostraVertente(v);
-    if (vertente >= 0) {
-      mostraVertente(-1); P.raio(1.6); P.filtra('tudo', FILTROS.tudo());
-      const fr = document.getElementById('tour-frase');
-      if (fr) fr.textContent = roteiro[0].frase[LINGUA].replace('{total}', new Intl.NumberFormat(LOCAL).format(P.total()));
-    }
   }
   const ajusteZoom = () => Math.min(0, Math.log2(Math.min(innerWidth / 1280, innerHeight / 800)));
 
@@ -135,11 +98,29 @@
   }
   const CLASSE = ['evangelica', 'catolica', 'evangelica', 'evangelica', 'espirita', 'afro', 'outra', 'outra', 'sem'];
 
+  let CONTA = null;
+  // contas da linha do tempo (as mesmas de tempo.js): por ano, ativos no fim de um mês, saídas num ano
+  function tempos() {
+    const { ab, fe, K, fim } = CONTA, EVS = [0, 2, 3], ano = (m) => 1900 + Math.floor(m / 12);
+    const porAno = new Map(), evAno = new Map(), saiAno = new Map();
+    let a = 0, f = 0, at1990 = 0;
+    for (let m = 0; m <= fim; m++) {
+      let x = 0, e = 0, y = 0;
+      for (let k = 0; k < K; k++) { x += ab[m * K + k]; y += fe[m * K + k]; if (EVS.includes(k)) e += ab[m * K + k]; }
+      a += x; f += y; if (m === MES(1990)) at1990 = a - f;
+      porAno.set(ano(m), (porAno.get(ano(m)) || 0) + x); evAno.set(ano(m), (evAno.get(ano(m)) || 0) + e); saiAno.set(ano(m), (saiAno.get(ano(m)) || 0) + y);
+    }
+    const completos = [...porAno.keys()].filter((y) => MES(y) <= fim);   // o ano corrente, incompleto, não entra
+    const pico = completos.reduce((b, y) => (porAno.get(y) > porAno.get(b) ? y : b));
+    return { at1990, pico_n: porAno.get(pico), pico_ev: Math.round((100 * evAno.get(pico)) / porAno.get(pico)), min_ev: Math.round((365 * 24 * 60) / evAno.get(pico)),
+      sai18: saiAno.get(2018), por_ano: completos.filter((y) => y >= 1991 && y <= pico).map((y) => porAno.get(y)), pico_ano: pico };
+  }
   const adaptador = {
     async preparar() {
       P.assenta();   // no filme os pontos cintilam desde o começo, também pelo link direto
       await P.carregaNomes();
       if (!D().NOME_IDX) throw new Error('nomes não carregaram: sem eles a cena do "IGREJA" diria zero');   // o motor sai do filme
+      CONTA = await window.linha.carrega();   // a linha do tempo dos CNPJs: as cenas de tempo contam nela
       grade();
     },
     valores() {
@@ -161,7 +142,7 @@
       const pc = (a, b) => (100 * a) / b;
       return { ad: pc(fina(100409), tam[0]), bat: pc(fina(99741), tam[2]), esp: pc(espN, tam[4]), afro3: F.afro3, salao: pc(salao, tam[6]), morm: pc(fina(100423), tam[7]),
         cnpj: F.cnpj, sem_pct: Math.floor(pc(n - F.cnpj, n)), total: n, so_igreja: so, razao: ev / cat, cat_pct: F.cat_pct, f_cat: Math.round(F.fieis_cat / cat), f_ev: Math.round(F.fieis_ev / ev),
-        mun_maj: F.mun_maj, mun_ev: F.mun_ev, roc, roc_ev, roc_cat, afro_ba: F.afro_ba, afro_rs: F.afro_rs, isolado_km: F.isolado_km, vizinho_m: F.vizinho_m };
+        mun_maj: F.mun_maj, mun_ev: F.mun_ev, roc, roc_ev, roc_cat, afro_ba: F.afro_ba, afro_rs: F.afro_rs, isolado_km: F.isolado_km, vizinho_m: F.vizinho_m, ...tempos() };
     },
     camera: {
       angulares: ['bearing'],
@@ -192,7 +173,11 @@
       }
       return els;
     },
-    aplicar(c) { window.linha?.liga(false); mostraVertente(-1); poeAnel(c.anel); P.raio(c.raio); P.filtra(c.filtro, FILTROS[c.filtro]()); },
+    aplicar(c) {
+      mostraVertente(-1); poeAnel(c.anel);
+      if (c.tempo) { P.filtra('tudo', FILTROS.tudo()); window.linha?.liga(true, c.tempo.de); return; }
+      window.linha?.liga(false); P.raio(c.raio); P.filtra(c.filtro, FILTROS[c.filtro]());
+    },
     estado: {
       salvar: () => ({ ...P.estado(), linha: window.linha?.estado() ?? null, cam: adaptador.camera.ler() }),
       restaurar(s, { fim }) { if (s.linha !== null) window.linha.liga(true, s.linha); mostraVertente(-1); poeAnel(null); P.poeEstado(s); if (!fim) adaptador.camera.por(s.cam); },
@@ -237,16 +222,11 @@
     const som = (window.som = criaSom({ chave: 'templos-som', tema }));
     const tour = (window.tour = criaTour({ roteiro, adaptador, som, idiomas: LINGUA === 'en' ? ['en', 'pt'] : ['pt', 'en'] }));
     window.__roteiro = roteiro;
-    window.__vertentes = FRASES_V;
     window.__estado = () => JSON.stringify({ ...P.estado(), cam: adaptador.camera.ler() });
     window.__camera = (c) => adaptador.camera.por({ ...adaptador.camera.ler(), ...c });
-    const bt = document.getElementById('btTour'), bs = document.getElementById('btSom');
-    bt.hidden = bs.hidden = !!tour.invalido;
+    const bt = document.getElementById('btTour');
+    bt.hidden = !!tour.invalido;   // o ♪ (#btSom) o motor mostra e liga sozinho
     bt.onclick = () => tour.iniciar();
-    let amb = false;
-    const alterna = () => { amb = !amb; tour.ambiente(amb); bs.classList.toggle('mudo', !amb); bs.setAttribute('aria-pressed', amb); };
-    bs.onclick = alterna;
-    addEventListener('keydown', (e) => { if ((e.key === 'm' || e.key === 'M') && !tour.ativo() && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && !e.metaKey && !e.ctrlKey && !e.altKey) alterna(); });
   }
   if (P.dados().LAT) inicia(); else document.addEventListener('templos-prontos', inicia, { once: true });
 })();

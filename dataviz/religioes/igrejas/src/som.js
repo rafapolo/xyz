@@ -47,7 +47,7 @@
       const teto = ctx.createWaveShaper(), curva = new Float32Array(1024);
       for (let i = 0; i < 1024; i++) curva[i] = 0.95 * Math.tanh((i / 511.5 - 1) * 1.2) / Math.tanh(1.2);
       teto.curve = curva;
-      saida = ctx.createGain(); saida.gain.value = 0;
+      saida = ctx.createGain(); saida.gain.setValueAtTime(0, 0);
       bus = ctx.createGain(); bus.gain.value = 0.8;
       bus.connect(pa); pa.connect(comp); comp.connect(limit); limit.connect(teto); teto.connect(saida); saida.connect(ctx.destination);
 
@@ -174,7 +174,8 @@
     }
     function volume(alvo, s) {
       const t = ctx.currentTime;
-      saida.gain.cancelScheduledValues(t); saida.gain.setValueAtTime(saida.gain.value, t); saida.gain.linearRampToValueAtTime(alvo, t + s);
+      // setTarget parte do valor real do motor: ler gain.value logo após criar devolve o padrão (1) no Firefox e estoura
+      saida.gain.cancelScheduledValues(t); saida.gain.setTargetAtTime(alvo, t, s / 3);
     }
 
     // ---------- API do motor ----------
@@ -229,7 +230,7 @@
       if (!ctx) return;
       if (pausado) { pausado = false; saida.gain.value = 0; return; }
       const t = ctx.currentTime, espera = fim && ligado ? (M.cadencia?.(K, { t }) ?? 0) : 0, fade = fim ? 3.5 : 0.8;
-      saida.gain.cancelScheduledValues(t); saida.gain.setValueAtTime(saida.gain.value, t + espera); saida.gain.linearRampToValueAtTime(0, t + espera + fade);
+      saida.gain.cancelScheduledValues(t); saida.gain.setTargetAtTime(0, t + espera, fade / 3);
       bordao.g.gain.setTargetAtTime(0, t + espera, fade / 3);
       setTimeout(() => { if (minha === vez) ctx.suspend(); }, (espera + fade + 0.5) * 1000);
     }
@@ -246,11 +247,17 @@
       if (!ctx || !tocando || pausado || !ligado) return;
       document.hidden ? ctx.suspend() : ctx.resume();
     });
-    let an = null;
+    let an = null, fluxoNo = null;
     return {
       iniciar, cena, camera, vista: verVista, fato, serie, pausa, parar, alternar, acorda,
       ligado: () => ligado, criado: () => !!ctx, estado: () => ctx?.state ?? null, ultimoFato: () => ultimoFato,
       leitura: () => JSON.parse(JSON.stringify({ mix: vista.mix, densidade: vista.densidade, m: [...vista.m], g: [...vista.g], cam01 })),
+      // a saída como MediaStream, para gravar o áudio do filme (exporta.ts); só depois de iniciar()
+      fluxo() {
+        if (!ctx) return null;
+        if (!fluxoNo) { fluxoNo = ctx.createMediaStreamDestination(); saida.connect(fluxoNo); }
+        return fluxoNo.stream;
+      },
       pico() {                              // diagnóstico: > 0 soa, < 1 não estoura
         if (!ctx) return null;
         if (!an) { an = ctx.createAnalyser(); an.fftSize = 8192; saida.connect(an); }

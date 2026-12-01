@@ -20,6 +20,20 @@ Via A: parquet com código de município. Via B: só o binário que a página ba
 
 Conferência de 2026-11-30 com o DF na base (772.826; as linhas fora do DF são idênticas às anteriores em lugar, nome e vertente): "IGREJA" 82.349; municípios 4.881 / 3.760; Rocinha 134 / 69 / 12, ainda o maior círculo; isolado 129,1 km; vizinho 104 m; adeptos 41 / 208; CNPJ 210.620, ao menos 72% sem. Os valores da tabela acima são da base sem o DF. A página lê os novos dos dados.
 
+## Linha do tempo (2026-12-01): CNPJs religiosos, Receita Federal
+Formalização, não fundação: a data é a de abertura do CNPJ. Via A: `cnpjs_religiosos_tempo.parquet` (319.663, polars). Via B: `tempo.bin.gz` decodificado em Python como a página o lê (319.661; 2 sem lugar).
+
+| # | fato (frase) | valor | fonte | esperado (antes) | conferência (outra via) | busca (pt e en) | forma | por que contar |
+|---|---|---|---|---|---|---|---|---|
+| T1 | ativos no fim de 1990 | 45.353 (54% evangélicos) | Receita Federal | dezenas de milhares | B: 45.353 | não achei publicado | tempo (antes) | o ponto de partida da onda |
+| T2 | ano recorde de aberturas | 2013: 11.867, 8.841 evangélicos (75%) | Receita Federal | pico entre 2010 e 2016 | B: 11.867 / 8.841; 2014 e 2015 logo abaixo (11.273, 11.107) | **contexto**: CEM/USP põe o maior ciclo evangélico em 2000–2016 e conta 6.356 abertas em 2019 (nós: 5.823, classificação diferente) | tempo (virada) | o auge da onda tem ano |
+| T3 | um CNPJ evangélico novo a cada… | 59 minutos (525.600 ÷ 8.841) | Receita Federal | horas | B: 59,45 | **contexto**: "uma organização religiosa nova por hora desde 2010" (Jornal Contábil, 2017, todas as vertentes) | escala humana | traduz o recorde para o relógio |
+| T4 | saídas em 2018 | 24.458 (23.361 inaptas, quase todas de out. a dez.) | Receita Federal | milhares | B: 24.458; ativos caem de 205.657 (dez/2017) para 190.524 (dez/2018) | **contexto**: IN RFB 1.863/2018 declarou inaptos 3,4 milhões de CNPJs por omissão de declaração | tempo (virada) | a onda tem refluxo, e ele é burocrático |
+| T5 | ativos hoje × templos | 210.620 para 772.826 | Receita (nov/2026) e Censo 2022 | — | B: 210.618 | ver #11 | contraste | liga o cadastro ao Censo |
+
+O ano corrente (2026, até novembro) não entra como ponto da série nem do recorde.
+Descartado: queda de 2020 (7.627 aberturas, a menor desde 2008) — verdadeira, mas a frase não acrescentava ao arco onda → refluxo.
+
 ## Cuidados
 - `com_cnae` (filtro de CNPJ) zera CEP com mais de 15 templos oficiais: 1,2% "com" em municípios de 10 a 50 mil habitantes, 38,7% acima de 200 mil. Só nos CEPs até 15, 40,8% têm CNPJ no CEP. Por isso nenhuma frase usa os 20%.
 - O DF (7.235 templos) entrou na base em 2026-11-30; a versão anterior não tinha nenhum.

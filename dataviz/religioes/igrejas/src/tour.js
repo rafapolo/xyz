@@ -74,10 +74,10 @@
       : idiomas.includes(q.get('lang')) ? q.get('lang') : idiomas[0];
     const LOCAL = { pt: 'pt-BR', en: 'en-US', es: 'es', de: 'de-CH', fr: 'fr' }[L] || L;
     const T = { ...({
-      pt: { comecar: 'Começar o tour', sub: '{s} · com som', explorar: 'só explorar', sair: '✕ esc', som: 'Som', pausar: 'Pausar', seguir: 'Continuar', carregando: 'Carregando…', aria: 'Tour' },
-      en: { comecar: 'Start the tour', sub: '{s} · with sound', explorar: 'just explore', sair: '✕ esc', som: 'Sound', pausar: 'Pause', seguir: 'Resume', carregando: 'Loading…', aria: 'Tour' },
+      pt: { comecar: 'Começar o tour', sub: '{s} · com som', explorar: 'só explorar', sair: '✕ esc', som: 'Som', pausar: 'Pausar', seguir: 'Continuar', carregando: 'Carregando…', aria: 'Tour', som_liga: 'Ligar o som do mapa (M)', som_desliga: 'Desligar o som do mapa (M)' },
+      en: { comecar: 'Start the tour', sub: '{s} · with sound', explorar: 'just explore', sair: '✕ esc', som: 'Sound', pausar: 'Pause', seguir: 'Resume', carregando: 'Loading…', aria: 'Tour', som_liga: 'Turn the map sound on (M)', som_desliga: 'Turn the map sound off (M)' },
     }[L] || {}), ...(textos[L] || {}) };
-    for (const [k, v] of Object.entries({ comecar: 'Tour', sub: '{s}', explorar: '✕', sair: '✕ esc', som: '♪', pausar: '❚❚', seguir: '▶', carregando: '…', aria: 'Tour' })) T[k] ??= v;
+    for (const [k, v] of Object.entries({ comecar: 'Tour', sub: '{s}', explorar: '✕', sair: '✕ esc', som: '♪', pausar: '❚❚', seguir: '▶', carregando: '…', aria: 'Tour', som_liga: '♪ (M)', som_desliga: '♪ (M)' })) T[k] ??= v;
     const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const { erros: errosTexto, total: TOTAL } = confere(roteiro, idiomas, null);
     if (errosTexto.length) {   // roteiro ruim tira o tour do ar, nunca o site: lançar aqui derrubaria a IIFE do mapa
@@ -173,6 +173,7 @@
     let ambTimer = 0, ambAnt = '', ambMexeu = 0, ambUlt = 0, ambDorme = false;
     function ambiente(on) {
       clearInterval(ambTimer); ambTimer = 0;
+      marcaAmb(on);
       if (!som) return;
       if (!on) { if (!ativo) som.parar(false); return; }
       ambMexeu = ambUlt = performance.now(); ambDorme = false; ambAnt = ''; sinaisAnt = null;
@@ -310,6 +311,24 @@
       som?.pausa(on);
       bPausa.textContent = on ? '▶' : '❚❚'; bPausa.setAttribute('aria-label', on ? T.seguir : T.pausar);
     }
+    /* ♪ do canto (#btSom): o som fora do filme. Aparece onde há Web Audio e um tema de som (roteiro inválido tira os dois);
+       desligado ao abrir (o AudioContext só nasce no clique); M liga e desliga fora do tour, e no tour vale
+       o ♪ da moldura. Ligado, volta sozinho depois do filme. */
+    const btAmb = document.getElementById('btSom');
+    function marcaAmb(on) {
+      if (!btAmb) return;
+      btAmb.classList.toggle('mudo', !on); btAmb.setAttribute('aria-pressed', on);
+      btAmb.setAttribute('aria-label', on ? T.som_desliga : T.som_liga);
+    }
+    if (btAmb && som && (window.AudioContext || window.webkitAudioContext)) {
+      btAmb.hidden = false; marcaAmb(false);
+      btAmb.addEventListener('click', () => ambiente(!ambTimer));
+      addEventListener('keydown', e => {
+        if (ativo || e.repeat || e.metaKey || e.ctrlKey || e.altKey || (e.key !== 'm' && e.key !== 'M')) return;
+        if (e.target instanceof Element && e.target.closest('input, select, textarea, [contenteditable]')) return;
+        ambiente(!ambTimer);
+      });
+    }
     function marcaSom() { if (som) { bSom.classList.toggle('mudo', !som.ligado()); bSom.setAttribute('aria-pressed', som.ligado()); } }
     function alternaSom() { som?.alternar(); marcaSom(); }
     document.addEventListener('visibilitychange', () => { ult = performance.now(); });
@@ -337,7 +356,7 @@
     }
 
     return {
-      iniciar, parar, pausa, convida, ambiente,
+      iniciar, parar, pausa, convida, ambiente, somAmbiente: () => !!ambTimer,
       ativo: () => ativo, pausado: () => pausado, cena: () => cena, total: () => TOTAL, cenas: () => roteiro.length,
       // inspeção: cena i parada na câmera final, sem relógio nem som, para afinar olhando captura
       async mostra(i) {
