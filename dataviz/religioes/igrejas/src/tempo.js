@@ -4,7 +4,7 @@
   const P = window.templos, $ = (id) => document.getElementById(id);
   if (!P) return;
   const INI = (1966 - 1900) * 12, fmt = new Intl.NumberFormat(LOCAL);
-  let d = null, baixando = null, ligada = false, t = 0, tocando = false, mexendo = false, para = 0, raf = 0, ult = 0;
+  let pendente = null, d = null, baixando = null, ligada = false, t = 0, tocando = false, mexendo = false, para = 0, raf = 0, ult = 0;
   const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   async function baixa() {
@@ -85,13 +85,13 @@
   }
   async function liga(on, mes) {
     if (on === ligada && mes === undefined) return;
-    if (!on) { toca(false); ligada = false; $('linha').hidden = true; $('btLinha').hidden = false; document.body.classList.remove('com-linha'); P.camadas(null); url(); return; }
+    if (!on) { pendente = null; toca(false); ligada = false; $('linha').hidden = true; $('btLinha').hidden = false; document.body.classList.remove('com-linha'); P.camadas(null); url(); return; }
     $('btLinha').setAttribute('aria-busy', 'true');
     try { d = d || (await (baixando ||= baixa())); } catch (e) { baixando = null; console.warn('[templos] linha do tempo não carregou', e); $('btLinha').lastElementChild.textContent = T('ln_falhou'); return; } finally { $('btLinha').removeAttribute('aria-busy'); }
     ligada = true; $('linha').hidden = false; $('btLinha').hidden = true; document.body.classList.add('com-linha');
     const r = $('ln-range'); r.min = INI; r.max = d.fim;
     $('ln-ini').textContent = 1966; $('ln-fim').textContent = rot(d.fim);
-    t = mes ?? d.fim; cum = null;
+    t = pendente ?? mes ?? d.fim; pendente = null; cum = null;
     P.camadas(camadas); pinta(); url();
   }
   $('btLinha').addEventListener('click', () => liga(true).then(() => { if (d && ligada && !reduz) { t = INI; toca(true); } }));
@@ -101,7 +101,10 @@
   $('ln-range').addEventListener('change', url);
   addEventListener('resize', () => { if (ligada && d) histograma(); });
   document.addEventListener('templos-foco', () => { if (ligada && cum && cum.f !== focoCat()) pinta(); });
-  window.linha = { liga, estado: () => (ligada ? Math.floor(t) : null), tocando: () => tocando, toca };
+  // para o tour: baixa sem abrir o painel (contas dos números) e põe a linha num mês, andando ou parada
+  async function carrega() { d = d || (await (baixando ||= baixa())); return { ab: d.ab, fe: d.fe, K: d.K, fim: d.fim, INI }; }
+  function poe(m, anda = true) { if (!ligada || !d) { pendente = m; return; } if (tocando) toca(false); t = Math.max(INI, Math.min(d.fim, m)); mexendo = anda && !reduz; pinta(); }
+  window.linha = { liga, carrega, poe, estado: () => (ligada ? Math.floor(t) : null), tocando: () => tocando, toca };
   const ini = () => { $('btLinha').hidden = false; const m = /^(\d{4})-(\d{2})$/.exec(new URLSearchParams(location.search).get('mes') || ''); if (m) { const x = (+m[1] - 1900) * 12 + +m[2] - 1; liga(true, Math.max(INI, Math.min(x, 1523))); } };
   if (P.dados().LAT) ini(); else document.addEventListener('templos-prontos', ini, { once: true });
 })();
